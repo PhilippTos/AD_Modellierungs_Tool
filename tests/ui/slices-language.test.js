@@ -3,7 +3,7 @@
 "use strict";
 const { scenario, ok, sleep } = require("../helpers/ui");
 
-scenario(async ({ w, $, findIn }) => {
+scenario(async ({ w, $, $$, findIn }) => {
   const st = w.ADM.app.state;
   const select = async (n) => {
     st.sel = n.id;
@@ -93,4 +93,15 @@ scenario(async ({ w, $, findIn }) => {
   await select(findIn("Vorname"));
   await select(n);
   ok(!!$("[data-k='name-en']"), "Wahl der Sprache bleibt je Feld erhalten");
+
+  // ---------- Wertangaben nach FHIR-Datentyp ----------
+  const groups = $$("[data-k='dtype'] optgroup").map((g) => g.label);
+  ok(groups.length === 3 && /primitive/.test(groups[0]) && /general-purpose/.test(groups[1]), "Datentyp-Auswahl nach FHIR gruppiert", groups);
+  ok(/FHIR string/.test($("[data-k='dtype'] option[value='string']").textContent), "Datentyp nennt den FHIR-Typ");
+  const d = findIn("Geburtsdatum");
+  await select(d);
+  const precs = $$("[data-k='c-time'] option")
+    .map((o) => o.value)
+    .filter(Boolean);
+  ok(precs.join() === "Y,YM,YMD" && /FHIR date/.test($("#sec-werte .c-fhir").textContent), "Datum: nur Jahr, Monat, Tag; Hinweis zum FHIR-Typ", precs);
 });

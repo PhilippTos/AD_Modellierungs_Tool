@@ -66,7 +66,7 @@ Ein Eintrag ist eine **Gruppe** (`type: "group"`, hat `children`) oder ein **Ele
 { "minLength": 1, "maxLength": 45, "timePrecision": "YMD", "ranges": [{ "unit": "kg", "min": 0, "max": 500, "fractionDigits": 1 }], "defaultValue": "" }
 ```
 
-Entspricht `valueDomain/property` in ART-DECOR®: je Eintrag in `ranges` eine `property` (Einheit, `minInclude`, `maxInclude`, `fractionDigits`); `timePrecision` ist `Y` … `YMDHMS`, optional mit `!` (genau). Welche Angaben zu welchem Datentyp passen, steht in `CONSTRAINT_KINDS` (`app/lib/core.js`); die Prüfung meldet Widersprüche und unpassende Angaben.
+Entspricht `valueDomain/property` in ART-DECOR®: je Eintrag in `ranges` eine `property` (Einheit, `minInclude`, `maxInclude`, `fractionDigits`); `timePrecision` ist `Y` … `YMDHMS`, optional mit `!` (genau). Welche Angaben zu welchem Datentyp passen, steht in `CONSTRAINT_KINDS`, die Regeln nach den [FHIR-Datentypen](https://build.fhir.org/datatypes.html) in `DT_RULES` (`app/lib/core.js`): Datum (FHIR `date`) nur Jahr, Monat oder Tag; Datum/Zeit (`dateTime`) mit Uhrzeit nur auf die Sekunde und mit Zeitzone; Zeichenkette höchstens 1 048 576 Zeichen; Anzahl (`Count`) ganzzahlig und ≥ 0; Dezimalzahl höchstens 17 Nachkommastellen; Dauer in UCUM-Zeiteinheiten; Währung (`Money`) mit ISO-4217-Code. Die Prüfung meldet Widersprüche und Abweichungen als Hinweis – ältere Angaben bleiben erhalten.
 
 ### Slices (`slicing`, `slice`)
 

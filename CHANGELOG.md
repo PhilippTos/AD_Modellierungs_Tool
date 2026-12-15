@@ -2,6 +2,19 @@
 
 Versionsnummern nach [SemVer](https://semver.org/lang/de/): bis 1.0 ist AD-Mod ein Entwurf; Formatänderungen werden hier und in [docs/AUSTAUSCHFORMAT.md](docs/AUSTAUSCHFORMAT.md) vermerkt. Die Version steht unter _Hilfe › Über AD-Mod_ und im Feld `werkzeug` jeder gespeicherten und exportierten Datei.
 
+## 0.20.0 – 2026-12-15
+
+**Wertangaben nach den FHIR-Datentypen** ([build.fhir.org/datatypes.html](https://build.fhir.org/datatypes.html))
+
+- Datentyp-Auswahl gruppiert wie in FHIR: einfache (primitive) und allgemeine (general-purpose) Datentypen, je mit dem FHIR-Typ (z. B. „Quantität – FHIR Quantity“); in den Wertangaben ein Hinweis zu den Regeln des Typs.
+- Zeitgenauigkeit je Typ: Datum (FHIR date) nur Jahr, Monat, Tag; Datum/Zeit (dateTime) Jahr, Monat, Tag oder Sekunde – Minute gibt es in FHIR nicht. Frühere Angaben bleiben sichtbar und werden als Hinweis gemeldet.
+- Prüfleiste nach FHIR: Zeichenkette höchstens 1 048 576 Zeichen, Anzahl ganzzahlig und ≥ 0, Dezimalzahl höchstens 17 Nachkommastellen, Dauer in UCUM-Zeiteinheiten (Auswahl s, min, h, d, wk, mo, a), Währung als ISO-4217-Code (Spalte „Währung“); fester Wert und Vorgabewert nach den FHIR-Mustern für date, dateTime, boolean, Anzahl und Dezimalzahl.
+- Fester Wert und Vorgabewert bei Datum/Zeit als Textfeld mit Beispiel (die Datumsauswahl des Browsers liefert keine Zeitzone).
+
+**Slices:** neues Symbol – Kreis mit herausgezogenem Tortenstück.
+
+- Tests: 248 Modul-, 170 Oberflächenprüfungen (neu: FHIR-Datentypen).
+
 ## 0.19.0 – 2026-12-15
 
 **Slices für die Umsetzung in FHIR**

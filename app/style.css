@@ -3716,6 +3716,9 @@ dialog.info-dlg {
 }
 
 /* ---------- Slices ---------- */
+.c-fhir {
+  margin: 0 0 10px;
+}
 .slc-box .two {
   margin-bottom: 0;
 }

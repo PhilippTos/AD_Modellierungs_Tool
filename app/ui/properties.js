@@ -149,7 +149,7 @@
       dtype === "date"
         ? { type: "date" }
         : dtype === "datetime"
-          ? { type: "datetime-local", step: "1" }
+          ? { placeholder: "z. B. 2026-12-15T10:30:00+01:00", "aria-label": "Datum/Zeit nach FHIR dateTime" }
           : dtype === "count"
             ? { type: "number", step: "1", inputmode: "numeric" }
             : ["decimal", "quantity", "duration", "currency"].includes(dtype)
@@ -179,6 +179,8 @@
     const kinds = C.CONSTRAINT_KINDS[n.dtype] || [],
       c = n.constraints || emptyConstraints();
     const sec = section("werte", "Wertangaben");
+    const ru = C.DT_RULES[n.dtype] || {};
+    if (ru.hint) sec.append(el("div", "note c-fhir", ru.hint));
     if (kinds.includes("length")) {
       const two = el("div", "two");
       two.append(
@@ -200,7 +202,14 @@
     if (kinds.includes("time")) {
       const exact = c.timePrecision.endsWith("!"),
         p = c.timePrecision.replace("!", "");
-      const opts = Object.assign({ "": "– keine Angabe –" }, ...Object.entries(C.TIME_PRECISION).map(([k, l]) => ({ [k]: `${l} (${k})` })));
+      // nur die Genauigkeiten, die der FHIR-Datentyp kennt; eine abweichende frühere Angabe bleibt sichtbar
+      const allowed = C.precisionsOf(n.dtype);
+      const opts = Object.assign(
+        { "": "– keine Angabe –" },
+        ...Object.entries(C.TIME_PRECISION)
+          .filter(([k]) => allowed.includes(k) || k === p)
+          .map(([k, l]) => ({ [k]: `${l} (${k})${allowed.includes(k) ? "" : " – nicht nach FHIR"}` })),
+      );
       const ps = selectBox(opts, p, (v) => change(() => setConstraint(n, (k) => (k.timePrecision = v ? v + (exact ? "!" : "") : ""))), "c-time");
       const ex = checkbox("genau diese Genauigkeit (!)", exact, !p);
       ex.c.addEventListener("change", () => change(() => setConstraint(n, (k) => (k.timePrecision = p + (ex.c.checked ? "!" : "")))));
@@ -211,7 +220,7 @@
       const head = el("div", "c-range c-head");
       head.append(el("span", null, "Minimum"), el("span", null, "Maximum"));
       if (kinds.includes("digits")) head.append(el("span", null, "Nachkommast."));
-      if (kinds.includes("unit")) head.append(el("span", null, "Einheit"));
+      if (kinds.includes("unit")) head.append(el("span", null, ru.unitLabel || "Einheit"));
       head.append(el("span"));
       if (c.ranges.length) box.append(head);
       c.ranges.forEach((r, i) => {
@@ -245,7 +254,7 @@
             liveInput(
               r.unit,
               upd((x, v) => (x.unit = v.trim())),
-              { "aria-label": "Einheit", placeholder: "z. B. kg" },
+              Object.assign({ "aria-label": ru.unitLabel || "Einheit", placeholder: ru.unitHint || "z. B. kg" }, ru.units ? { list: "dl-ucum-time" } : {}),
               "c-unit-" + i,
             ),
           );
@@ -254,14 +263,20 @@
         row.append(x);
         box.append(row);
       });
-      const add = el("button", "btn sm", kinds.includes("unit") ? "+ Einheit / Wertebereich" : "+ Wertebereich");
+      const add = el("button", "btn sm", kinds.includes("unit") ? `+ ${ru.unitLabel || "Einheit"} / Wertebereich` : "+ Wertebereich");
+      if (ru.units) {
+        const dl = el("datalist");
+        dl.id = "dl-ucum-time";
+        ru.units.forEach((u) => dl.append(new Option(u, u)));
+        box.append(dl);
+      }
       add.addEventListener("click", () => change(() => setConstraint(n, (k) => k.ranges.push({ unit: "", min: null, max: null, fractionDigits: null }))));
       box.append(add);
       sec.append(
         field(
-          kinds.includes("unit") ? "Wertebereiche je Einheit" : "Wertebereich",
+          kinds.includes("unit") ? `Wertebereiche je ${ru.unitLabel || "Einheit"}` : "Wertebereich",
           box,
-          kinds.includes("unit") ? "je Einheit eine Zeile – in ART-DECOR® je eine property" : "",
+          kinds.includes("unit") ? `je ${ru.unitLabel || "Einheit"} eine Zeile – in ART-DECOR® je eine property` : ru.integer ? "ganze Zahlen ≥ 0" : "",
         ),
       );
     }
@@ -276,6 +291,29 @@
     pv.id = "c-preview";
     sec.append(pv);
     return sec;
+  }
+  // Auswahl mit Gruppen (optgroup): groups = [[Gruppenname, [[Wert, Text], …]], …]
+  function groupedSelect(groups, val, onChange, key, placeholder) {
+    const s = el("select");
+    s.dataset.k = key;
+    if (placeholder) {
+      const o = new Option(placeholder, "");
+      o.disabled = true;
+      o.selected = !val;
+      s.append(o);
+    }
+    for (const [label, items] of groups) {
+      const g = el("optgroup");
+      g.label = label;
+      for (const [k, v] of items) {
+        const o = new Option(v, k);
+        if (k === val) o.selected = true;
+        g.append(o);
+      }
+      s.append(g);
+    }
+    s.addEventListener("change", () => onChange(s.value));
+    return s;
   }
   function selectBox(opts, val, onChange, key, placeholder) {
     const s = el("select");
@@ -772,8 +810,8 @@
       g.append(
         field(
           "Datentyp",
-          selectBox(
-            Object.fromEntries(Object.entries(DT).map(([a, b]) => [a, `${b} (${a})`])),
+          groupedSelect(
+            C.DT_GROUPS.map(([label, keys]) => [label, keys.map((a) => [a, `${DT[a]} – FHIR ${C.DT_FHIR[a]}`])]),
             n.dtype,
             (v) =>
               change(() => {

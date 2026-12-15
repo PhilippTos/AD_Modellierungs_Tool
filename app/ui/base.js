@@ -40,7 +40,8 @@ window.ADM.app = { state: {} };
     '<path d="M12 20v-6M12 14 6 6M12 14l6-8"/><circle cx="6" cy="5" r="1.6" fill="currentColor"/><circle cx="18" cy="5" r="1.6" fill="currentColor"/>',
   );
   // Slice-Gruppe: ein Element, in Teile zerlegt
-  ICON.slices = svg('<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M9 5v14M15 5v14"/>');
+  // Slice-Gruppe: Tortendiagramm mit herausgezogenem Stück (übliches Bild für „Slice“)
+  ICON.slices = svg('<path d="M10.5 4.6A8 8 0 1 0 19.4 13.5H10.5z"/><path d="M13.5 2.6a8 8 0 0 1 7.9 7.9h-7.9z"/>');
   const GLYPH = { string: "Aa", count: "123", decimal: "1,5", ordinal: "1.2", duration: "Du", ratio: "a:b", currency: "€", blob: "01", complex: "{ }" };
   const TERM = {
     vs: {

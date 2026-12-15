@@ -17,6 +17,7 @@ AD-Mod läuft vollständig im Browser, ohne Installation und ohne Server. Gespei
 
 - **Bausteinleiste:** Gruppe und Element auf die Fläche ziehen – auf eine Gruppe: hinein, auf ein Element: davor/danach.
 - **Element anklicken:** Schnellmenü mit Datentyp, Kardinalität, Terminologie und FHIR.
+- **Wertangaben** je Datentyp (Eigenschaften rechts): Länge, Zeitgenauigkeit, Wertebereiche mit Einheit, Vorgabewert – nach den Regeln der [FHIR-Datentypen](https://build.fhir.org/datatypes.html) geprüft; die Datentyp-Auswahl ist wie in FHIR gruppiert.
 - **Vorgaben:** _Obligation_ (wer muss befüllen, anzeigen, verarbeiten – wie in den EU-Modellen; Export als Eigenschaft `…-Obligation-1`) und _Codesysteme_ (vorgesehene Codesysteme aus einer Tabelle mit OIDs; daraus ein ValueSet anlegen) als eigene Satelliten.
 - **ValueSet, Fester Wert, Assoziation, FHIR-Mapping** auf ein Element ziehen; ein Klick auf den lila ValueSet-Punkt öffnet den ValueSet-Editor (Konzepte, Ad-hoc-Codes, Ausnahmen, Liste einfügen, ganze Codesysteme, Verweis). Codesysteme: SNOMED CT und LOINC aus der Liste, sonst OID oder URL von Hand.
 - **Bausteine ▾:** allgemeine Bausteine zum Ziehen oder Anklicken – Codierung (Code + Bezeichnung), Diagnose-Codierung und Klinisch relevanter Zeitraum nach MIO-Muster, Menge mit Einheit, Messwert, Dosierung, Körperstelle, Person, Organisation, Kontaktdaten, Identifikator u. a.
