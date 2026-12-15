@@ -2,6 +2,22 @@
 
 Versionsnummern nach [SemVer](https://semver.org/lang/de/): bis 1.0 ist AD-Mod ein Entwurf; Formatänderungen werden hier und in [docs/AUSTAUSCHFORMAT.md](docs/AUSTAUSCHFORMAT.md) vermerkt. Die Version steht unter _Hilfe › Über AD-Mod_ und im Feld `werkzeug` jeder gespeicherten und exportierten Datei.
 
+## 0.19.0 – 2026-12-15
+
+**Slices für die Umsetzung in FHIR**
+
+- Neuer Baustein **Slices** neben „Auswahl“: eine Slice-Gruppe zerlegt ein wiederholbares Element (z. B. Identifikator) in benannte Slices. An der Gruppe Diskriminator (Art und Pfad, z. B. „Wert · system“) und Regel (offen/geschlossen), je Slice Slice-Name (mit Vorschlag aus dem Namen) und Unterscheidungswert.
+- Art einer Gruppe (Gruppe · Auswahl · Slices) im Schnellmenü und in den Eigenschaften umschaltbar; Prüfleiste meldet fehlenden Pfad, doppelte oder ungültige Slice-Namen und fehlende Unterscheidungswerte.
+- FHIR Logical Model: `slicing` am Element, Slices mit `sliceName` und eigener ID, Unterscheidungswert als `fixed…`/`pattern…`; ART-DECOR®-XML und Export für ART-DECOR®: Eigenschaften `FHIR-Slicing-1` / `FHIR-Slice-1`, die beim Laden wieder zu Slicing-Angaben werden. Auch in Dokumentation, Hover-Karte und Herkunft.
+- Datenmodell 2 abwärtskompatibel erweitert (`slicing`, `slice`; JSON-Schema und Typen).
+- Referenzmodelle: Die EU-Modelle verwenden Slicing nur als Typ-Slicing auf Auswahlelementen (`value[x]:valueQuantity` …), um je Datentyp eigene Obligations zu vergeben. Diese Obligations gelten jetzt für die passende Option der Auswahl (z. B. `observationDate[x]` – Zeitraum: befüllen SHOULD statt SHALL); bisher bekam jede Option die des ganzen Elements. Bereits geladene Referenzmodelle einmal neu laden.
+
+**Aufgeräumte Eigenschaften**
+
+- Zweisprachige Felder (Name des Modells, Name, Beschreibung) mit Umschalter **DE | EN** statt zwei Feldern: gezeigt wird Deutsch, sonst die Sprache mit Inhalt; ein Punkt zeigt, dass die andere Sprache Inhalt hat.
+- Beschreibung als großes Feld, das mit dem Text mitwächst.
+- Tests: 227 Modul-, 167 Oberflächenprüfungen (neu: Slicing, Sprachumschalter).
+
 ## 0.18.0 – 2026-12-15
 
 **Vom Entwurf zum Produkt**

@@ -98,18 +98,20 @@
       return vurl;
     }
     let ck = 0;
-    function walk(list, parentPath) {
+    // slicedBy: Slicing der Elterngruppe – dann sind die Einträge Slices (gleicher Pfad, ID mit „:sliceName“)
+    function walk(list, parentPath, parentId, slicedBy) {
       const used = new Map();
       list.forEach((n) => {
-        let en = elementName(n.name.en || n.name.de),
+        let en = slicedBy ? (n.slice && n.slice.name) || C.sliceNameFrom(n.name.en || n.name.de) || "slice" : elementName(n.name.en || n.name.de),
           k = 2;
         if (used.has(en)) {
           while (used.has(en + k)) k++;
-          warnings.push(`„${n.name.de}“: Elementname „${en}“ doppelt – als „${en + k}“ exportiert`);
+          warnings.push(`„${n.name.de}“: ${slicedBy ? "Slice-Name" : "Elementname"} „${en}“ doppelt – als „${en + k}“ exportiert`);
           en = en + k;
         }
         used.set(en, true);
-        const path = `${parentPath}.${en}`,
+        const path = slicedBy ? parentPath : `${parentPath}.${en}`,
+          id = slicedBy ? `${parentId}:${en}` : `${parentId}.${en}`,
           comments = [];
         let min = n.min,
           max = n.max;
@@ -121,19 +123,26 @@
         }
         if (n.conf === "NP") max = 0;
         const e = {
-          id: path,
+          id,
           path,
           short: (n.name.de || en).slice(0, 250),
           definition: C.composedDesc(n, "de", o.nameOf) || n.name.de || en,
           min: +min,
           max: String(max),
         };
+        if (slicedBy) e.sliceName = en;
         if (!r5) e.base = { path, min: +min, max: String(max) };
         if (n.name.en && n.name.en !== n.name.de) comments.push(`EN: ${n.name.en}`);
         if (n.desc.en) comments.push(`EN: ${n.desc.en}`);
         comments.push(`Konformanz: ${C.CONF[n.conf]}`);
         if (n.type === "group") {
           e.type = [{ code: groupType }];
+          if (n.slicing) {
+            // R5 kennt „pattern“ nur noch als „value“
+            const t = r5 && n.slicing.discriminator === "pattern" ? "value" : n.slicing.discriminator;
+            e.slicing = { discriminator: [{ type: t, path: n.slicing.path || "$this" }], ordered: false, rules: n.slicing.rules };
+            comments.push(`Slices: ${C.slicingText(n.slicing)}`);
+          }
           if (n.choice && n.children.length) {
             const kids = new Map();
             n.children.forEach((c) => {
@@ -223,10 +232,31 @@
         if (other.length) comments.push(...other);
         e.comment = comments.join("\n");
         els.push(e);
-        if (n.type === "group") walk(n.children, path);
+        // Slice: Unterscheidungswert am Diskriminator-Pfad (value → fixed…, pattern → pattern…)
+        const sv = slicedBy && n.slice && n.slice.value,
+          dp = slicedBy && slicedBy.path;
+        if (sv && dp && dp !== "$this" && (slicedBy.discriminator === "value" || slicedBy.discriminator === "pattern")) {
+          if ((n.children || []).some((c) => elementName(c.name.en || c.name.de) === dp)) e.comment += `\nUnterscheidung über das Unterelement „${dp}“ = ${sv}`;
+          else {
+            const t = /^(https?:|urn:)/.test(sv) ? "uri" : "string",
+              d = {
+                id: `${id}.${dp}`,
+                path: `${path}.${dp}`,
+                short: `Unterscheidung des Slices (${dp})`,
+                definition: `Diskriminator ${slicedBy.discriminator} am Pfad „${dp}“ für den Slice „${en}“`,
+                min: 1,
+                max: "1",
+                type: [{ code: t }],
+              };
+            d[(slicedBy.discriminator === "pattern" ? "pattern" : "fixed") + (t === "uri" ? "Uri" : "String")] = sv;
+            if (!r5) d.base = { path: d.path, min: 1, max: "1" };
+            els.push(d);
+          }
+        }
+        if (n.type === "group") walk(n.children, path, id, n.slicing || null);
       });
     }
-    walk(model.nodes, name);
+    walk(model.nodes, name, name, null);
     const sd = {
       resourceType: "StructureDefinition",
       id: name,

@@ -13,7 +13,7 @@
   const C = ADM.core;
 
   // Werkzeug- und Formatversionen
-  const VERSION = "0.18.0";
+  const VERSION = "0.19.0";
   const MODEL_FORMAT = "ad-mod-model-2"; // Modelldatei (.admod.json) und gespeicherter Stand
   const KNOWN_MODEL = ["ad-mod-1", "ad-mod-model-2"];
   const BLOCKS_FORMAT = "ad-mod-blocks-1"; // eigene Bausteine (früher ad-mod-bausteine-1)
@@ -318,6 +318,32 @@
     return { prod: lv(v.prod, "befüllen"), disp: lv(v.disp, "anzeigen"), proc: lv(v.proc, "verarbeiten"), src: str(v.src, where, "Obligation Quelle", r) };
   }
 
+  // Slicing (Gruppe) und Slice (Unterelement), ab 0.19 – unbekannte Werte auf Vorgaben, kaputte Angaben verworfen
+  function slicing(v, where, r) {
+    if (v == null) return null;
+    if (!isObj(v)) {
+      r.fix(where, `Slicing: ${typeOf(v)} statt Objekt – verworfen`);
+      return null;
+    }
+    const d = str(v.discriminator, where, "Slicing-Diskriminator", r),
+      ru = str(v.rules, where, "Slicing-Regel", r);
+    if (d && !C.SLICE_DISCRIMINATORS[d]) r.fix(where, `Slicing-Diskriminator „${d}“ unbekannt – „value“ übernommen`);
+    if (ru && !C.SLICE_RULES[ru]) r.fix(where, `Slicing-Regel „${ru}“ unbekannt – „open“ übernommen`);
+    return {
+      discriminator: C.SLICE_DISCRIMINATORS[d] ? d : "value",
+      path: str(v.path, where, "Slicing-Pfad", r).trim(),
+      rules: C.SLICE_RULES[ru] ? ru : "open",
+    };
+  }
+  function slice(v, where, r) {
+    if (v == null) return null;
+    if (!isObj(v)) {
+      r.fix(where, `Slice: ${typeOf(v)} statt Objekt – verworfen`);
+      return null;
+    }
+    return { name: str(v.name, where, "Slice-Name", r).trim(), value: str(v.value, where, "Slice-Wert", r).trim() };
+  }
+
   // Knotenliste prüfen; opts.keepIds: IDs übernehmen (doppelte werden neu vergeben), opts.ctx: Zähler über mehrere Listen.
   // Gruppen, die in Format 1 aufgeklappt waren, landen in openIds (nur mit keepIds).
   function nodes(input, opts) {
@@ -378,6 +404,7 @@
           .map((p) => ({ name: str(p.name, where, "Eigenschaftsname", r), value: str(p.value, where, "Eigenschaftswert", r) }));
         n.condition = condition(raw.condition, raw.cond, where, r);
         n.obl = obligation(raw.obl, where, r);
+        n.slice = slice(raw.slice, where, r);
         // null = kein Codesystem-Satellit; [] = Satellit ohne Angabe
         n.cs =
           raw.cs == null
@@ -391,6 +418,8 @@
         if (ad) n.ad = ad;
         if (n.type === "group") {
           n.choice = !!raw.choice;
+          n.slicing = slicing(raw.slicing, where, r);
+          if (n.slicing) n.choice = false;
           if (raw.open && n.id) openIds.push(n.id);
           if (raw.children != null && !Array.isArray(raw.children)) {
             r.err(where, `Unterelemente: ${typeOf(raw.children)} statt Liste`);

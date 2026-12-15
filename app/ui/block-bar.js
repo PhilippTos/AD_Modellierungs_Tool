@@ -198,6 +198,12 @@
           make: () => G("Neue Auswahl", 1, 1, [], { open: true, choice: true }),
           tip: "Auswahl: Gruppe, aus der eine (oder mehrere) Optionen gewählt werden – in ART-DECOR® „…-Auswahl“",
         },
+        {
+          label: "Slices",
+          icon: () => makeShape({ group: true, slices: true, small: true }),
+          make: () => G("Neue Slice-Gruppe", 0, "*", [], { open: true, slicing: { discriminator: "value", path: "system", rules: "open" } }),
+          tip: "Slices: ein wiederholbares Element (z. B. Identifikator) in benannte Teile zerlegen – für die Umsetzung in FHIR (Slicing); Unterelemente sind die Slices",
+        },
       ],
     },
     {

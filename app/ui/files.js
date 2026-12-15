@@ -75,9 +75,8 @@
             }),
         };
       if (n.fhir) o.properties.push({ name: "FHIR-Mapping-1", value: n.fhir });
-      o.properties.push(...n.props.filter((p) => p.name && p.value && !C.OBL_PROP_RE.test(p.name)));
-      const ob = C.oblProp(n);
-      if (ob) o.properties.push(ob);
+      o.properties.push(...n.props.filter((p) => p.name && p.value && !C.DERIVED_PROP_RE.test(p.name)));
+      o.properties.push(...C.derivedProps(n));
       if (n.cs && n.cs.length) o.codesysteme = n.cs.map((x) => ({ codeSystem: x, codeSystemName: csName(x) }));
       if (n.type === "item") {
         o.valueDomain = { type: n.dtype };

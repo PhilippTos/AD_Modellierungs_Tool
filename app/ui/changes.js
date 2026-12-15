@@ -52,7 +52,7 @@
       fixed: JSON.stringify(n.fixed || null),
       ta: JSON.stringify(n.ta || []),
       fhir: n.fhir || "",
-      props: JSON.stringify((n.props || []).concat(C.oblProp(n) || [])),
+      props: JSON.stringify((n.props || []).concat(C.derivedProps(n))),
     };
   }
   // Anzeige: Vergleich mit einer Version (über Tool-IDs) oder mit dem ART-DECOR®-Stand (über ART-DECOR®-IDs); Export immer gegen ART-DECOR®
@@ -136,6 +136,8 @@
     conf: "Konformanz",
     dtype: "Datentyp",
     choice: "Art (Gruppe/Auswahl)",
+    slicing: "Slicing",
+    slice: "Slice",
     vs: "ValueSet",
     fixed: "Fester Wert",
     ta: "Assoziationen",
@@ -152,6 +154,8 @@
       conf: n.conf,
       dtype: n.dtype || "",
       choice: !!n.choice,
+      slicing: JSON.stringify(n.slicing || null),
+      slice: JSON.stringify(n.slice || null),
       vs: JSON.stringify(n.vs || null),
       fixed: JSON.stringify(n.fixed || null),
       ta: JSON.stringify(n.ta || []),
@@ -322,6 +326,8 @@
       } else if (k === "conf") n.conf = v;
       else if (k === "dtype") n.dtype = v || null;
       else if (k === "choice") n.choice = !!v;
+      else if (k === "slicing") n.slicing = JSON.parse(v);
+      else if (k === "slice") n.slice = JSON.parse(v);
       else if (k === "fhir") n.fhir = v || null;
       else if (k === "vs") {
         const x = JSON.parse(v);

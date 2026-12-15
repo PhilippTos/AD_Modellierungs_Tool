@@ -48,6 +48,8 @@ Ein Eintrag ist eine **Gruppe** (`type: "group"`, hat `children`) oder ein **Ele
 | `provenance`  | Herkunft \| `null`                                       | siehe unten; wird nicht nach ART-DECOR® exportiert                                                                                        |
 | `ad`          | `{ id, effectiveDate, lastModifiedDate, statusCode, … }` | Bezug zum Konzept in ART-DECOR® (nur bei geladenen Einträgen), inkl. `conceptList` mit den echten IDs                                     |
 | `choice`      | boolesch                                                 | Auswahlgruppe (nur Gruppen)                                                                                                               |
+| `slicing`     | `{ discriminator, path, rules }` \| `null`               | Slice-Gruppe (nur Gruppen, ab 0.19), siehe unten; schließt `choice` aus                                                                   |
+| `slice`       | `{ name, value }` \| `null`                              | Angaben als Slice, wenn die Elterngruppe eine Slice-Gruppe ist                                                                            |
 | `children`    | Liste von Einträgen                                      | Unterelemente (nur Gruppen)                                                                                                               |
 
 ### Bedingung (`condition`)
@@ -65,6 +67,22 @@ Ein Eintrag ist eine **Gruppe** (`type: "group"`, hat `children`) oder ein **Ele
 ```
 
 Entspricht `valueDomain/property` in ART-DECOR®: je Eintrag in `ranges` eine `property` (Einheit, `minInclude`, `maxInclude`, `fractionDigits`); `timePrecision` ist `Y` … `YMDHMS`, optional mit `!` (genau). Welche Angaben zu welchem Datentyp passen, steht in `CONSTRAINT_KINDS` (`app/lib/core.js`); die Prüfung meldet Widersprüche und unpassende Angaben.
+
+### Slices (`slicing`, `slice`)
+
+Eine **Slice-Gruppe** steht für ein wiederholbares Element (z. B. einen Identifikator), das in benannte Teile zerlegt wird – wie Slicing in FHIR. Jedes Unterelement ist ein **Slice**.
+
+```json
+{
+  "type": "group",
+  "name": { "de": "Identifikator" },
+  "max": "*",
+  "slicing": { "discriminator": "value", "path": "system", "rules": "open" },
+  "children": [{ "type": "item", "name": { "de": "Versichertennummer" }, "slice": { "name": "kvnr", "value": "http://fhir.de/sid/gkv/kvid-10" } }]
+}
+```
+
+`discriminator`: `value`, `pattern`, `type`, `profile`, `exists`; `path`: Pfad des Diskriminators (z. B. `system`); `rules`: `open`, `closed`, `openAtEnd`. `slice.name` ist der `sliceName` (Buchstaben, Ziffern, `-`, `_`), `slice.value` der Unterscheidungswert am Diskriminator-Pfad. FHIR Logical Model: `slicing` am Element, Slices mit `sliceName` und eigener ID (`…identifier:kvnr`), der Unterscheidungswert als `fixed…`/`pattern…` am Diskriminator-Pfad. ART-DECOR® kennt in Datensätzen kein Slicing; dort stehen die Angaben als Eigenschaften `FHIR-Slicing-1` und `FHIR-Slice-1` und werden beim Laden wieder zu Slicing-Angaben.
 
 ### Herkunft (`provenance`)
 

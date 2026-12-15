@@ -11,7 +11,7 @@
   // ---------- Prüfregeln ----------
   function checks() {
     const out = [];
-    const walk = (list, path) => {
+    const walk = (list, path, parent) => {
       const seen = new Map();
       for (const n of list) {
         const p = path.concat(n.name.de || "(ohne Namen)");
@@ -56,6 +56,12 @@
           n.children.filter((c) => +c.min > 0).forEach((c) => add("warn", `Option „${c.name.de}“: in einer Auswahl sollte das Minimum 0 sein`));
           if (!/Auswahl$/i.test(name)) add("info", "Auswahlgruppen heißen in ART-DECOR® „…-Auswahl“ – nur so wird die Auswahl beim Laden wieder erkannt");
         }
+        if (n.type === "group" && n.slicing)
+          C.slicingIssues(n).forEach((i) => {
+            const c = i.id === n.id ? null : n.children.find((x) => x.id === i.id);
+            out.push({ sev: i.sev, text: i.text, id: i.id, where: (c ? p.concat(c.name.de || "(ohne Namen)") : p).join(" › ") });
+          });
+        if (n.slice && !(parent && parent.slicing)) add("info", "Slice-Angaben außerhalb einer Slice-Gruppe – werden nicht verwendet");
         if (n.conf === "M" && +n.min < 1) add("err", "Pflicht (M) verlangt Minimum ≥ 1");
         if (n.conf === "NP" && (+n.min > 0 || n.max === "*" || +n.max > 0)) add("err", "nicht erlaubt (NP) verlangt Kardinalität 0..0");
         if (n.type === "group" && !n.children.length) add("info", "Gruppe ohne Inhalt");
@@ -96,7 +102,7 @@
         const key = name.toLowerCase();
         if (key && seen.has(key)) add("warn", `Name doppelt auf dieser Ebene („${name}“)`);
         seen.set(key, true);
-        if (n.children) walk(n.children, p);
+        if (n.children) walk(n.children, p, n);
       }
     };
     walk(state.model.nodes, []);

@@ -3658,3 +3658,72 @@ dialog.info-dlg {
 .dlg-f .spacer {
   flex: 1;
 }
+
+/* ---------- zweisprachige Felder: Umschalter DE | EN, Beschreibung wächst mit ---------- */
+.bi-h {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.bi-l {
+  font-size: var(--fs-sm);
+  color: var(--fg2);
+  font-weight: 600;
+}
+.bi-sw {
+  display: inline-flex;
+  border: 1px solid var(--line2);
+  border-radius: var(--r-pill);
+  padding: 1px;
+  background: var(--panel2);
+}
+.bi-b {
+  position: relative;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  padding: 1px 9px;
+  border-radius: var(--r-pill);
+  cursor: pointer;
+}
+.bi-b:hover {
+  color: var(--fg);
+}
+.bi-b[aria-pressed="true"] {
+  background: var(--panel);
+  color: var(--accent-ink);
+  box-shadow: 0 0 0 1px var(--line2);
+}
+/* Punkt: diese Sprache hat Inhalt */
+.bi-b.has::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  right: 3px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.fld textarea.desc-area {
+  min-height: 132px;
+  line-height: 1.5;
+  overflow-y: auto;
+}
+
+/* ---------- Slices ---------- */
+.slc-box .two {
+  margin-bottom: 0;
+}
+.slc-name {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.slc-name input {
+  flex: 1;
+}

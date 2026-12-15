@@ -280,6 +280,94 @@
     return oblEmpty(o) ? null : o;
   }
 
+  // ---------- Slicing (FHIR): eine Slice-Gruppe zerlegt ein wiederholbares Element in benannte Slices ----------
+  // Gruppe: slicing { discriminator, path, rules }; jedes Unterelement: slice { name, value } (Unterscheidungswert am Diskriminator-Pfad)
+  const SLICE_DISCRIMINATORS = {
+    value: "Wert (value)",
+    pattern: "Muster (pattern)",
+    type: "Typ (type)",
+    profile: "Profil (profile)",
+    exists: "vorhanden (exists)",
+  };
+  const SLICE_RULES = { open: "offen – weitere Einträge erlaubt", closed: "geschlossen – nur die Slices", openAtEnd: "offen am Ende" };
+  const SLICE_RULE_SHORT = { open: "offen", closed: "geschlossen", openAtEnd: "offen am Ende" };
+  /** Slice-Name nach FHIR (sliceName): Buchstaben, Ziffern, Bindestrich, Unterstrich */
+  const SLICE_NAME_RE = /^[A-Za-z0-9][A-Za-z0-9\-_]*$/;
+  /** Vorschlag für einen Slice-Namen aus dem Namen des Eintrags (z. B. „Versichertennummer“ → „versichertennummer“) */
+  function sliceNameFrom(name) {
+    const t = translit(String(name || ""))
+      .replace(/[^A-Za-z0-9]+(.)?/g, (_, c) => (c ? c.toUpperCase() : ""))
+      .replace(/^[^A-Za-z0-9]+/, "");
+    return t ? t.charAt(0).toLowerCase() + t.slice(1) : "";
+  }
+  function translit(t) {
+    return t.replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/Ä/g, "Ae").replace(/Ö/g, "Oe").replace(/Ü/g, "Ue").replace(/ß/g, "ss");
+  }
+  /** @param {AdmSlicing | null} s */
+  function slicingText(s) {
+    if (!s) return "";
+    return `${s.discriminator}${s.path ? ": " + s.path : ""} · ${SLICE_RULE_SHORT[s.rules] || s.rules}`;
+  }
+  // als Eigenschaften für ART-DECOR® (Datensätze kennen kein Slicing): maschinenlesbar, wird beim Laden wieder zur Angabe
+  const SLICING_PROP = "FHIR-Slicing-1",
+    SLICE_PROP = "FHIR-Slice-1";
+  /** @param {{ slicing?: AdmSlicing | null }} n */
+  function slicingProp(n) {
+    const s = n.slicing;
+    return s ? { name: SLICING_PROP, value: `discriminator: ${s.discriminator}${s.path ? " " + s.path : ""}; rules: ${s.rules}` } : null;
+  }
+  /** @param {{ slice?: AdmSlice | null }} n */
+  function sliceProp(n) {
+    const s = n.slice;
+    if (!s || !(s.name || s.value)) return null;
+    return { name: SLICE_PROP, value: s.name + (s.value ? " = " + s.value : "") };
+  }
+  /** @returns {AdmSlicing | null} */
+  function slicingFromProp(p) {
+    if (!p || p.name !== SLICING_PROP) return null;
+    const d = /discriminator:\s*(\w+)(?:\s+([^;]+))?/i.exec(p.value || ""),
+      r = /rules:\s*(\w+)/i.exec(p.value || "");
+    const disc = d && SLICE_DISCRIMINATORS[d[1]] ? d[1] : "value";
+    return { discriminator: /** @type {any} */ (disc), path: d && d[2] ? d[2].trim() : "", rules: /** @type {any} */ (r && SLICE_RULES[r[1]] ? r[1] : "open") };
+  }
+  /** @returns {AdmSlice | null} */
+  function sliceFromProp(p) {
+    if (!p || p.name !== SLICE_PROP) return null;
+    const v = String(p.value || ""),
+      i = v.indexOf("=");
+    return i < 0 ? { name: v.trim(), value: "" } : { name: v.slice(0, i).trim(), value: v.slice(i + 1).trim() };
+  }
+  /** Eigenschaften, die AD-Mod aus eigenen Angaben erzeugt (Obligation, Slicing) – beim Laden werden sie wieder zu Angaben */
+  const DERIVED_PROP_RE = /^(?:(?:.+-)?Obligation-1|FHIR-Slicing-1|FHIR-Slice-1)$/;
+  /** @returns {{ name: string, value: string }[]} */
+  function derivedProps(n) {
+    return [oblProp(n), slicingProp(n), sliceProp(n)].filter(Boolean);
+  }
+  /**
+   * Prüfung einer Slice-Gruppe und ihrer Slices.
+   * @returns {{ id: string, sev: "err" | "warn", text: string }[]}
+   */
+  function slicingIssues(g) {
+    /** @type {{ id: string, sev: "err" | "warn", text: string }[]} */
+    const out = [];
+    if (!g.slicing) return out;
+    if (g.slicing.discriminator !== "type" && g.slicing.discriminator !== "profile" && !g.slicing.path)
+      out.push({ id: g.id, sev: "warn", text: "Slices: Diskriminator-Pfad fehlt (z. B. „system“)" });
+    if (g.max !== "*" && !(+g.max > 1)) out.push({ id: g.id, sev: "warn", text: "Slices: das zerlegte Element sollte wiederholbar sein (Kardinalität ..*)" });
+    if (!g.children.length) out.push({ id: g.id, sev: "warn", text: "Slices: noch keine Slices angelegt" });
+    const seen = new Map();
+    for (const c of g.children) {
+      const nm = c.slice && c.slice.name;
+      if (!nm) out.push({ id: c.id, sev: "warn", text: "Slice-Name fehlt" });
+      else if (!SLICE_NAME_RE.test(nm)) out.push({ id: c.id, sev: "err", text: `Slice-Name „${nm}“: nur Buchstaben, Ziffern, - und _` });
+      else if (seen.has(nm)) out.push({ id: c.id, sev: "err", text: `Slice-Name „${nm}“ doppelt` });
+      if (nm) seen.set(nm, true);
+      if ((g.slicing.discriminator === "value" || g.slicing.discriminator === "pattern") && !(c.slice && c.slice.value))
+        out.push({ id: c.id, sev: "warn", text: "Slice: Unterscheidungswert fehlt" });
+    }
+    return out;
+  }
+
   // ---------- Wertangaben je Datentyp (wie valueDomain/property in ART-DECOR®) ----------
   // welche Angaben ein Datentyp kennt: Länge (Text), Zeitgenauigkeit (Datum), Wertebereiche mit Einheit/Nachkommastellen (Zahlen)
   const CONSTRAINT_KINDS = {
@@ -383,6 +471,19 @@
     oblPropName,
     oblFromProp,
     OBL_PROP_RE,
+    SLICE_DISCRIMINATORS,
+    SLICE_RULES,
+    SLICE_RULE_SHORT,
+    SLICE_NAME_RE,
+    sliceNameFrom,
+    slicingText,
+    slicingProp,
+    sliceProp,
+    slicingFromProp,
+    sliceFromProp,
+    DERIVED_PROP_RE,
+    derivedProps,
+    slicingIssues,
     NULLFLAVOR,
     VS_TYPES,
     PROP_NAMES,

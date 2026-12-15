@@ -140,6 +140,7 @@
       if (view) {
         const info = [`Kardinalität ${C.card(n)}`, `Konformanz ${n.conf}`];
         if (n.type === "group" && n.choice) info.push("Auswahl");
+        if (n.type === "group" && n.slicing) info.push("Slices (" + C.slicingText(n.slicing) + ")");
         if (!n.ad) info.push("neu");
         line(d, comment(info.join(" · ")));
         (o.issuesOf ? o.issuesOf(n.id) : []).forEach((i) => line(d, comment(`${i.sev === "err" ? "FEHLER" : "Warnung"}: ${i.text}`)));
@@ -152,9 +153,8 @@
       descs(d + 1, (l) => C.composedDesc(n, l, o.nameOf));
       const props = [];
       if (n.fhir) props.push({ name: "FHIR-Mapping-1", value: n.fhir });
-      n.props.filter((p) => p.name && p.value && !C.OBL_PROP_RE.test(p.name)).forEach((p) => props.push(p));
-      const ob = C.oblProp(n);
-      if (ob) props.push(ob);
+      n.props.filter((p) => p.name && p.value && !C.DERIVED_PROP_RE.test(p.name)).forEach((p) => props.push(p));
+      props.push(...C.derivedProps(n));
       props.forEach((p) => line(d + 1, `<property${attrs({ name: p.name })}>${esc(p.value)}</property>`));
       if (n.type === "item") {
         const dt = n.dtype || "complex";

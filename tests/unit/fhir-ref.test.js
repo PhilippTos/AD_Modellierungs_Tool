@@ -160,3 +160,32 @@ const { C, R, X, ok, sample, nameOfIn } = require("../helpers/lib");
     throw e;
   });
 });
+
+// Typ-Slices einer Auswahl (EU-Obligation-Profile): eigene Obligation je Datentyp, Element behält die stärkste
+{
+  const ob = (code, actor) => ({
+    url: "http://hl7.org/fhir/StructureDefinition/obligation",
+    extension: [
+      { url: "code", valueCode: code },
+      { url: "actor", valueCanonical: "http://example.org/ActorDefinition/" + actor },
+    ],
+  });
+  const sd = {
+    snapshot: {
+      element: [
+        { id: "M.date[x]", path: "M.date[x]", extension: [ob("SHALL:able-to-populate", "actor-producer")] },
+        { id: "M.date[x]:dateDateTime", path: "M.date[x]", extension: [ob("SHALL:able-to-populate", "actor-producer")] },
+        { id: "M.date[x]:datePeriod", path: "M.date[x]", extension: [ob("SHOULD:able-to-populate", "actor-producer"), ob("SHALL:display", "actor-consumer")] },
+      ],
+    },
+  };
+  const o = R.obligationsOf(sd);
+  ok(
+    o["M.date[x]"].prod === "SHALL" &&
+      o["M.date[x]:datePeriod"].prod === "SHOULD" &&
+      o["M.date[x]:datePeriod"].disp === "SHALL" &&
+      o["M.date[x]:dateDateTime"].prod === "SHALL",
+    "Typ-Slices: eigene Obligation je Datentyp, Element mit der stärksten",
+    o,
+  );
+}

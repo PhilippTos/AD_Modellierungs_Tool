@@ -39,6 +39,8 @@ window.ADM.app = { state: {} };
   ICON.choice = svg(
     '<path d="M12 20v-6M12 14 6 6M12 14l6-8"/><circle cx="6" cy="5" r="1.6" fill="currentColor"/><circle cx="18" cy="5" r="1.6" fill="currentColor"/>',
   );
+  // Slice-Gruppe: ein Element, in Teile zerlegt
+  ICON.slices = svg('<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M9 5v14M15 5v14"/>');
   const GLYPH = { string: "Aa", count: "123", decimal: "1,5", ordinal: "1.2", duration: "Du", ratio: "a:b", currency: "€", blob: "01", complex: "{ }" };
   const TERM = {
     vs: {
@@ -66,17 +68,19 @@ window.ADM.app = { state: {} };
       "shape " +
         (o.group ? "grp" : o.dtype ? "itm" : "unt") +
         (o.group && o.choice ? " chc" : "") +
+        (o.group && o.slices ? " slc" : "") +
         " cf-" +
         (o.conf || "R") +
         (o.multi ? " multi" : "") +
         (o.small ? " sm" : ""),
     );
-    const ic = o.group ? (o.choice ? ICON.choice : ICON.group) : o.dtype ? ICON[o.dtype] : null;
+    const ic = o.group ? (o.slices ? ICON.slices : o.choice ? ICON.choice : ICON.group) : o.dtype ? ICON[o.dtype] : null;
     if (ic) s.innerHTML = ic;
     else s.append(el("span", "gl", o.dtype ? GLYPH[o.dtype] || "?" : "?"));
     return s;
   }
-  const shapeOf = (n, small) => makeShape({ group: n.type === "group", choice: !!n.choice, dtype: n.dtype, conf: n.conf, multi: isMulti(n), small });
+  const shapeOf = (n, small) =>
+    makeShape({ group: n.type === "group", choice: !!n.choice, slices: !!n.slicing, dtype: n.dtype, conf: n.conf, multi: isMulti(n), small });
   function tdot(k, big, tag) {
     const s = el(tag || "span", "tdot " + k + (big ? " big" : ""));
     s.innerHTML = TERM[k].icon;

@@ -72,6 +72,7 @@
         ui.lang,
         state.multi.has(id),
         n.choice,
+        JSON.stringify(n.slicing || n.slice || null),
         diffKey(id),
         refKey(n),
         provKey(n),

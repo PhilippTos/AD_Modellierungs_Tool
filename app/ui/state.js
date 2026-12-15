@@ -170,7 +170,8 @@
     if (ui.lang === "en" && n.name.de) return `(${n.name.de})`;
     return "(ohne Namen)";
   }
-  const typeText = (n) => (n.type === "group" ? (n.choice ? "Auswahl" : "Gruppe") : n.dtype ? DT[n.dtype] : "Datentyp noch nicht gewählt");
+  const typeText = (n) =>
+    n.type === "group" ? (n.slicing ? "Slice-Gruppe" : n.choice ? "Auswahl" : "Gruppe") : n.dtype ? DT[n.dtype] : "Datentyp noch nicht gewählt";
   const summary = (n) => `${typeText(n)} · ${card(n)} · ${CONF[n.conf]} · ${STATUS[n.status]}`;
   function fixedText(n) {
     const f = n.fixed;

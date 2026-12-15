@@ -80,6 +80,68 @@
     });
     return i;
   }
+  // Textfeld wächst mit dem Inhalt (bis zu einer Höchsthöhe, danach rollt es)
+  function growArea(t, maxPx) {
+    const fit = () => {
+      t.style.height = "auto";
+      t.style.height = Math.min(t.scrollHeight + 2, maxPx || 420) + "px";
+    };
+    t.addEventListener("input", fit);
+    requestAnimationFrame(fit);
+    return t;
+  }
+  // zweisprachiges Feld: ein Eingabefeld mit Umschalter DE | EN. Vorgabe: Deutsch, sonst die Sprache mit Inhalt;
+  // ein Punkt am Umschalter zeigt, dass die andere Sprache Inhalt hat. Die Wahl gilt je Eintrag und Feld (nur in dieser Sitzung).
+  const langPick = new Map();
+  function biField(label, obj, key, opts) {
+    const o = opts || {},
+      pk = (o.scope || "") + ":" + key,
+      has = (l) => !!String(obj[l] || "").trim();
+    const lang = langPick.get(pk) || (has("de") || !has("en") ? "de" : "en");
+    const wrap = el("div", "fld bi"),
+      head = el("div", "bi-h"),
+      sw = el("div", "bi-sw");
+    head.append(el("span", "bi-l", label));
+    sw.setAttribute("role", "group");
+    sw.setAttribute("aria-label", label + ": Sprache");
+    for (const l of ["de", "en"]) {
+      const b = el("button", "bi-b" + (l !== lang && has(l) ? " has" : ""), l.toUpperCase());
+      b.type = "button";
+      b.dataset.k = key + "-lang-" + l;
+      b.setAttribute("aria-pressed", String(l === lang));
+      b.title = (l === "de" ? "Deutsch" : "Englisch") + (has(l) ? " – mit Inhalt" : " – leer");
+      b.addEventListener("click", () => {
+        if (l === lang) return;
+        langPick.set(pk, l);
+        app.render();
+        requestAnimationFrame(() => {
+          const x = props.querySelector(`[data-k="${key}-${l}"]`);
+          if (x) x.focus();
+        });
+      });
+      sw.append(b);
+    }
+    head.append(sw);
+    const inp = liveInput(
+      obj[lang],
+      (v) => {
+        obj[lang] = v;
+      },
+      Object.assign(
+        { lang, "aria-label": `${label} (${lang === "de" ? "Deutsch" : "Englisch"})` },
+        lang === "en" && o.placeholderEn ? { placeholder: o.placeholderEn } : {},
+      ),
+      key + "-" + lang,
+      !!o.area,
+    );
+    if (o.area) {
+      inp.classList.add("desc-area");
+      growArea(inp);
+    }
+    wrap.append(head, inp);
+    if (o.note) wrap.append(el("div", "note", o.note));
+    return wrap;
+  }
   // Eingabefeld passend zum Datentyp (Datum, Zahl, Ja/Nein, sonst Text) – Werte bleiben Text wie in ART-DECOR®
   function typedInput(dtype, val, apply, key) {
     if (dtype === "boolean") return selectBox({ "": "–", true: "ja (true)", false: "nein (false)" }, val || "", (v) => change(() => apply(v)), key);
@@ -500,28 +562,7 @@
     propsHead("Modell", null, el("div", "kind", "Kein Element gewählt – Einstellungen des Modells"));
     const a = section("allg", "Allgemein");
     a.append(
-      field(
-        "Name des Modells (DE)",
-        liveInput(
-          state.model.name.de,
-          (v) => {
-            state.model.name.de = v;
-          },
-          {},
-          "m-de",
-        ),
-      ),
-      field(
-        "Name des Modells (EN)",
-        liveInput(
-          state.model.name.en,
-          (v) => {
-            state.model.name.en = v;
-          },
-          {},
-          "m-en",
-        ),
-      ),
+      biField("Name des Modells", state.model.name, "m", { scope: "model", placeholderEn: "optional" }),
       field(
         "Zielprojekt (Präfix in ART-DECOR®)",
         liveInput(
@@ -581,6 +622,79 @@
     hp.append(ul);
     props.append(hp);
   }
+  // Slice-Gruppe: Diskriminator (Art und Pfad) und Regel
+  function slicingBox(n) {
+    const box = el("div", "tbox slc-box"),
+      sl = n.slicing;
+    box.append(el("div", "tbox-h", "Slicing"));
+    const two = el("div", "two");
+    two.append(
+      field(
+        "Diskriminator",
+        selectBox(C.SLICE_DISCRIMINATORS, sl.discriminator, (v) => change(() => (sl.discriminator = v)), "slc-disc"),
+      ),
+      field(
+        "Pfad",
+        liveInput(
+          sl.path,
+          (v) => {
+            sl.path = v.trim();
+          },
+          { placeholder: "z. B. system" },
+          "slc-path",
+        ),
+      ),
+    );
+    box.append(
+      two,
+      field(
+        "Regel",
+        selectBox(C.SLICE_RULES, sl.rules, (v) => change(() => (sl.rules = v)), "slc-rules"),
+      ),
+      el("div", "note", "Beispiel Identifikator: Diskriminator „Wert“, Pfad „system“ – jeder Slice nennt seine System-URL als Unterscheidungswert."),
+    );
+    return box;
+  }
+  // Slice (Unterelement einer Slice-Gruppe): Slice-Name und Unterscheidungswert
+  function sliceBox(n, parent) {
+    const box = el("div", "tbox slc-box"),
+      sug = C.sliceNameFrom(n.name.en || n.name.de),
+      sl = () => n.slice || (n.slice = { name: "", value: "" });
+    box.append(el("div", "tbox-h", "Slice von „" + (parent.name.de || "…") + "“"));
+    const nameIn = liveInput(
+      n.slice ? n.slice.name : "",
+      (v) => {
+        sl().name = v.trim();
+      },
+      { placeholder: sug || "sliceName" },
+      "slc-name",
+    );
+    const row = el("div", "slc-name");
+    row.append(nameIn);
+    if (sug && (!n.slice || n.slice.name !== sug)) {
+      const b = el("button", "btn sm", "Vorschlag „" + sug + "“");
+      b.type = "button";
+      b.addEventListener("click", () => change(() => (sl().name = sug)));
+      row.append(b);
+    }
+    const disc = parent.slicing.discriminator;
+    box.append(field("Slice-Name", row, "für FHIR: Buchstaben, Ziffern, - und _"));
+    if (disc === "value" || disc === "pattern")
+      box.append(
+        field(
+          "Unterscheidungswert" + (parent.slicing.path ? " (" + parent.slicing.path + ")" : ""),
+          liveInput(
+            n.slice ? n.slice.value : "",
+            (v) => {
+              sl().value = v.trim();
+            },
+            { placeholder: parent.slicing.path === "system" ? "z. B. http://fhir.de/sid/…" : "" },
+            "slc-value",
+          ),
+        ),
+      );
+    return box;
+  }
   function nodeProps(s) {
     const n = s.node;
     const sb = textIconButton("star", "Als Baustein", "btn sm");
@@ -590,32 +704,7 @@
     kind.append(el("span", null, `${typeText(n)} · ${card(n)} · ${CONF[n.conf]}`), sb);
     propsHead(n.name.de || "(ohne Namen)", shapeOf(n), crumbs(s), kind);
     const g = section("allg", "Allgemein");
-    g.append(
-      field(
-        "Name (DE)",
-        liveInput(
-          n.name.de,
-          (v) => {
-            n.name.de = v;
-          },
-          {},
-          "name-de",
-        ),
-      ),
-    );
-    g.append(
-      field(
-        "Name (EN)",
-        liveInput(
-          n.name.en,
-          (v) => {
-            n.name.en = v;
-          },
-          { placeholder: "optional" },
-          "name-en",
-        ),
-      ),
-    );
+    g.append(biField("Name", n.name, "name", { scope: n.id, placeholderEn: "optional" }));
     const cw = el("div", "two");
     cw.append(
       liveInput(
@@ -700,46 +789,22 @@
         field(
           "Art",
           selectBox(
-            { group: "Gruppe", choice: "Auswahl – aus den Unterelementen wählen" },
-            n.choice ? "choice" : "group",
-            (v) =>
-              change(() => {
-                n.choice = v === "choice";
-              }),
+            { group: "Gruppe", choice: "Auswahl – aus den Unterelementen wählen", slices: "Slices – wiederholbares Element in benannte Teile zerlegen" },
+            n.slicing ? "slices" : n.choice ? "choice" : "group",
+            (v) => change(() => app.setGroupKind(n, v)),
             "gtype",
           ),
           n.choice
             ? "Die Kardinalität gibt an, wie viele Optionen gewählt werden: [1..1] genau eine, [1..*] mindestens eine. Name in ART-DECOR®: „…-Auswahl“."
-            : "",
+            : n.slicing
+              ? "Die Gruppe steht für das wiederholbare Element (z. B. Identifikator), jedes Unterelement ist ein Slice. Für FHIR: slicing am Element, sliceName an den Slices; in ART-DECOR® als Eigenschaften FHIR-Slicing-1 / FHIR-Slice-1."
+              : "",
         ),
       );
+    if (n.type === "group" && n.slicing) g.append(slicingBox(n));
+    if (s.parent && s.parent.slicing) g.append(sliceBox(n, s.parent));
     if (n.conf === "C") g.append(condEditor(n));
-    g.append(
-      field(
-        "Beschreibung (DE)",
-        liveInput(
-          n.desc.de,
-          (v) => {
-            n.desc.de = v;
-          },
-          {},
-          "desc-de",
-          true,
-        ),
-      ),
-      field(
-        "Beschreibung (EN)",
-        liveInput(
-          n.desc.en,
-          (v) => {
-            n.desc.en = v;
-          },
-          {},
-          "desc-en",
-          true,
-        ),
-      ),
-    );
+    g.append(biField("Beschreibung", n.desc, "desc", { scope: n.id, area: true }));
     props.append(g);
     const addRow = [];
     const hasTerm = !!(n.vs || n.fixed || n.ta.length);

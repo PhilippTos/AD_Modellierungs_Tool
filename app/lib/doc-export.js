@@ -13,7 +13,7 @@
     );
     const all = C.allNodes(model.nodes),
       vsList = [];
-    const kind = (n) => (n.type === "group" ? (n.choice ? "◇" : "▣") : "●");
+    const kind = (n) => (n.type === "group" ? (n.slicing ? "▥" : n.choice ? "◇" : "▣") : "●");
     const para = (t) =>
       esc(t)
         .replace(/\n{2,}/g, "<br><br>")
@@ -44,13 +44,13 @@
       const desc = (n.desc.de || "").trim(),
         cond = n.conf === "C" ? C.condSentence(n, o.nameOf) : "";
       const props = n.props
-        .filter((p) => p.name && p.value && !/-Mapping(-Overlap|-Kommentar)?-1$/.test(p.name) && !C.OBL_PROP_RE.test(p.name))
+        .filter((p) => p.name && p.value && !/-Mapping(-Overlap|-Kommentar)?-1$/.test(p.name) && !C.DERIVED_PROP_RE.test(p.name))
         .map((p) => `${esc(p.name)}: ${esc(p.value)}`);
       const ref = o.ref && o.refOf ? o.refOf(n) : null,
         iss = o.checks && o.issuesOf ? o.issuesOf(n.id) : [];
       let h = `<tr class="d${Math.min(depth, 6)} ${n.type}"><td class="nm" style="padding-left:${6 + depth * 16}px"><span class="k">${kind(n)}</span>${esc(n.name.de || "(ohne Namen)")}`;
       if (o.en && n.name.en && n.name.en !== n.name.de) h += `<div class="en">${esc(n.name.en)}</div>`;
-      h += `</td><td class="c">${esc(C.card(n))}</td><td class="c">${esc(n.conf)}</td><td>${n.type === "group" ? (n.choice ? "Auswahl" : "Gruppe") : esc(C.DT[n.dtype] || "–")}</td>`;
+      h += `</td><td class="c">${esc(C.card(n))}</td><td class="c">${esc(n.conf)}</td><td>${n.type === "group" ? (n.slicing ? `Slices<div class="pr">${esc(C.slicingText(n.slicing))}</div>` : n.choice ? "Auswahl" : "Gruppe") : esc(C.DT[n.dtype] || "–")}${n.slice && n.slice.name ? `<div class="pr">Slice ${esc(n.slice.name)}${n.slice.value ? " = " + esc(n.slice.value) : ""}</div>` : ""}</td>`;
       h += `<td>${para(desc)}${cond ? `<div class="cond">${esc(cond)}</div>` : ""}${o.en && n.desc.en ? `<div class="en">${para(n.desc.en)}</div>` : ""}${props.length ? `<div class="pr">${props.join(" · ")}</div>` : ""}</td>`;
       h += `<td>${termCell(n)}</td><td>${n.fhir ? `<code>${esc(n.fhir)}</code>` : ""}</td>`;
       if (o.ref && o.refOf)

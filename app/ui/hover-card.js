@@ -56,6 +56,8 @@
     });
     const ct = C.constraintText(n.constraints);
     if (ct) hc.append(el("div", "hc-row", "Wertangaben: " + ct));
+    if (n.slicing) hc.append(el("div", "hc-row", "Slicing: " + C.slicingText(n.slicing)));
+    if (n.slice && (n.slice.name || n.slice.value)) hc.append(el("div", "hc-row", "Slice: " + n.slice.name + (n.slice.value ? " = " + n.slice.value : "")));
     if (state.REF) {
       const r = refState(n);
       if (r) {

@@ -238,7 +238,16 @@
           req: r.req,
           com: r.com,
           ib: r.ib,
-          obl: r.obl,
+          // eigene Obligation des Typ-Slices (z. B. observationDate[x]:observationDatePeriod), sonst die des Elements
+          obl:
+            ADM.fhirRef.obligationFor(
+              state.REF.models[r.modelUrl],
+              `${r.elemPath}:${r.elemPath
+                .split(".")
+                .pop()
+                .replace(/\[x\]$/, "")}${capF(t)}`,
+              refCtx(),
+            ) || r.obl,
         };
         if (state.REF.models[t]) {
           o.kind = "ref";

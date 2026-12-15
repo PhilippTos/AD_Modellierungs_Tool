@@ -83,6 +83,20 @@ interface AdmObligation {
   src: string;
 }
 
+/** Slicing (FHIR) an einer Gruppe: zerlegt ein wiederholbares Element in benannte Slices */
+interface AdmSlicing {
+  discriminator: "value" | "pattern" | "type" | "profile" | "exists";
+  /** Pfad des Diskriminators, z. B. "system" */
+  path: string;
+  rules: "open" | "closed" | "openAtEnd";
+}
+
+/** ein Slice (Unterelement einer Slice-Gruppe): Slice-Name und Unterscheidungswert am Diskriminator-Pfad */
+interface AdmSlice {
+  name: string;
+  value: string;
+}
+
 /** Herkunft eines Knotens: übernommen aus einem Referenzmodell oder eingefügt als Baustein */
 interface AdmProvenance {
   kind: "reference" | "block";
@@ -143,6 +157,10 @@ interface AdmNode {
   /** nur bei Gruppen */
   children?: AdmNode[];
   choice?: boolean;
+  /** Slice-Gruppe (nur Gruppen) */
+  slicing?: AdmSlicing | null;
+  /** Angaben als Slice (Unterelement einer Slice-Gruppe) */
+  slice?: AdmSlice | null;
 }
 
 interface AdmModel {

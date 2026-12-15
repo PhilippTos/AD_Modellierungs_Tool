@@ -124,6 +124,11 @@
         "provenance": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/provenance" }] },
         "ad": { "$ref": "#/$defs/artDecorRef" },
         "choice": { "type": "boolean", "description": "Auswahlgruppe (nur Gruppen)" },
+        "slicing": {
+          "description": "Slice-Gruppe (nur Gruppen, ab 0.19): zerlegt ein wiederholbares Element in benannte Slices",
+          "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/slicing" }]
+        },
+        "slice": { "description": "Angaben als Slice (Unterelement einer Slice-Gruppe, ab 0.19)", "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/slice" }] },
         "children": { "type": "array", "items": { "$ref": "#/$defs/node" } }
       },
       "additionalProperties": false
@@ -207,6 +212,25 @@
           }
         },
         "defaultValue": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "slicing": {
+      "type": "object",
+      "required": ["discriminator", "path", "rules"],
+      "properties": {
+        "discriminator": { "enum": ["value", "pattern", "type", "profile", "exists"] },
+        "path": { "type": "string", "description": "Pfad des Diskriminators, z. B. system" },
+        "rules": { "enum": ["open", "closed", "openAtEnd"] }
+      },
+      "additionalProperties": false
+    },
+    "slice": {
+      "type": "object",
+      "required": ["name", "value"],
+      "properties": {
+        "name": { "type": "string", "description": "Slice-Name (sliceName in FHIR)" },
+        "value": { "type": "string", "description": "Unterscheidungswert am Diskriminator-Pfad, z. B. eine System-URL" }
       },
       "additionalProperties": false
     },

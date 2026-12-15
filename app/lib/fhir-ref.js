@@ -42,11 +42,15 @@
         }),
     };
   }
-  // Obligations eines Profils: { "<Elementpfad>": { prod, disp, proc } } – Slices (":…") gehören zum Element; das stärkste gilt
+  // Obligations eines Profils: { "<Elementpfad>": { prod, disp, proc } } – Slices (":…") gehören zum Element; das stärkste gilt.
+  // Typ-Slices einer Auswahl (z. B. „value[x]:valueQuantity“) stehen zusätzlich unter ihrer eigenen ID – die EU vergibt je Datentyp
+  // eigene Obligations; AD-Mod ordnet sie den Optionen der Auswahl zu.
   function obligationsOf(sd) {
     const out = {};
     for (const e of (sd.snapshot && sd.snapshot.element) || []) {
-      const path = String(e.id || e.path).replace(/:[^.]+/g, "");
+      const id = String(e.id || e.path),
+        path = id.replace(/:[^.]+/g, ""),
+        keys = /:[^.]+$/.test(id) && !/:[^.]+\./.test(id) ? [path, id] : [path];
       for (const x of e.extension || []) {
         if (!/\/obligation$/.test(x.url || "")) continue;
         const sub = (u) => (x.extension || []).find((y) => y.url === u) || {};
@@ -62,8 +66,10 @@
                 ? "proc"
                 : null;
         if (!k) continue;
-        const o = out[path] || (out[path] = {});
-        if (!o[k] || RANK[m[1]] > RANK[o[k]]) o[k] = m[1];
+        for (const key of keys) {
+          const o = out[key] || (out[key] = {});
+          if (!o[k] || RANK[m[1]] > RANK[o[k]]) o[k] = m[1];
+        }
       }
     }
     return out;

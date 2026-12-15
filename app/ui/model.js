@@ -4,7 +4,7 @@
   "use strict";
   const C = ADM.core;
   const { DT, CONF, STATUS, STRENGTH, csMigrate, csName, VS_TYPES, SCT, LNC } = ADM.core;
-  Object.assign(app, { setOpen, normalize, normVs, vsText, seed, loadModel });
+  Object.assign(app, { setGroupKind, setOpen, normalize, normVs, vsText, seed, loadModel });
 
   // ---------- Modell (Datenmodell 2, Vertrag: docs/schema/ad-mod-model-2.schema.json) ----------
   let seq = 1;
@@ -59,7 +59,14 @@
     // eine Obligation-Eigenschaft (z. B. aus ART-DECOR® zurückgeladen) wird zur Angabe
     const oprop = n.props.find((p) => C.OBL_PROP_RE.test(p.name || ""));
     if (oprop && !n.obl) n.obl = C.oblFromProp(oprop);
-    n.props = n.props.filter((p) => !C.OBL_PROP_RE.test(p.name || ""));
+    // ebenso Slicing-Eigenschaften (FHIR-Slicing-1 an der Gruppe, FHIR-Slice-1 am Slice)
+    if (!n.slicing) n.slicing = C.slicingFromProp(n.props.find((p) => p.name === "FHIR-Slicing-1"));
+    if (!n.slice) n.slice = C.sliceFromProp(n.props.find((p) => p.name === "FHIR-Slice-1"));
+    n.props = n.props.filter((p) => !C.DERIVED_PROP_RE.test(p.name || ""));
+    n.slice =
+      n.slice && typeof n.slice === "object" && (n.slice.name || n.slice.value)
+        ? { name: String(n.slice.name || ""), value: String(n.slice.value || "") }
+        : null;
     n.obl = n.obl && typeof n.obl === "object" ? { prod: n.obl.prod || "", disp: n.obl.disp || "", proc: n.obl.proc || "", src: n.obl.src || "" } : null;
     n.cs = Array.isArray(n.cs) ? [...new Set(n.cs.map(csMigrate).filter(Boolean))] : null;
     // Wertangaben je Datentyp; leer = null
@@ -83,7 +90,15 @@
     if (n.type === "group") {
       n.children = (Array.isArray(n.children) ? n.children : []).map(normalize);
       if (n.open) openSet.add(n.id); // von Bausteinen/Vorlagen vorgeschlagen
-      n.choice = !!n.choice;
+      n.slicing =
+        n.slicing && typeof n.slicing === "object"
+          ? {
+              discriminator: C.SLICE_DISCRIMINATORS[n.slicing.discriminator] ? n.slicing.discriminator : "value",
+              path: String(n.slicing.path || ""),
+              rules: C.SLICE_RULES[n.slicing.rules] ? n.slicing.rules : "open",
+            }
+          : null;
+      n.choice = !!n.choice && !n.slicing;
       delete n.dtype;
       n.vs = null;
       n.fixed = null;
@@ -93,6 +108,7 @@
       n.dtype = DT[n.dtype] ? n.dtype : null;
       delete n.children;
       delete n.choice;
+      delete n.slicing;
     }
     delete n.open;
     // Herkunft (Referenzmodell oder Baustein) mit Abdruck der fachlichen Felder beim Übernehmen
@@ -115,6 +131,18 @@
     const n = Object.assign({ type, name: { de, en: "" }, min, max, conf: min > 0 ? "R" : "O", status: "draft" }, extra || {});
     n.id = nid();
     return normalize(n);
+  }
+  /** Art einer Gruppe: "group", "choice" (Auswahl) oder "slices" (Slice-Gruppe); Slices erhalten einen Namensvorschlag */
+  function setGroupKind(n, kind) {
+    n.choice = kind === "choice";
+    if (kind !== "slices") n.slicing = null;
+    else {
+      if (!n.slicing) n.slicing = { discriminator: "value", path: "system", rules: "open" };
+      if (n.max !== "*" && !(+n.max > 1)) n.max = "*";
+      n.children.forEach((c) => {
+        if (!c.slice) c.slice = { name: C.sliceNameFrom(c.name.en || c.name.de), value: "" };
+      });
+    }
   }
   const G = (de, min, max, children, extra) => base("group", de, min, max, Object.assign({ children: children || [] }, extra));
   const I = (de, dt, min, max, extra) => base("item", de, min, max, Object.assign({ dtype: dt }, extra));

@@ -229,6 +229,7 @@
       ui.lang,
       state.multi.has(id),
       n.choice,
+      JSON.stringify(n.slicing || n.slice || null),
       diffKey(id),
       refKey(n),
       provKey(n),
@@ -683,6 +684,7 @@
     group("Form", ALL);
     row(makeShape({ group: true }), "Gruppe");
     row(makeShape({ group: true, choice: true }), "Auswahl – aus den Unterelementen wählen (ART-DECOR®: „…-Auswahl“)");
+    row(makeShape({ group: true, slices: true }), "Slices – wiederholbares Element in benannte Teile zerlegt (FHIR-Slicing)");
     row(makeShape({ dtype: "code" }), "Element – das Symbol zeigt den Datentyp (hier Kode)");
     row(makeShape({}), "Element ohne Datentyp – anklicken und Typ wählen");
     group("Füllung = Konformanz · Stapel = mehrfach", ALL);
@@ -812,16 +814,9 @@
     );
     if (n.type === "group")
       chips("Art", [
-        qc([makeShape({ group: true, small: true }), "Gruppe"], !n.choice, () =>
-          change(() => {
-            n.choice = false;
-          }),
-        ),
-        qc([makeShape({ group: true, choice: true, small: true }), "Auswahl"], n.choice, () =>
-          change(() => {
-            n.choice = true;
-          }),
-        ),
+        qc([makeShape({ group: true, small: true }), "Gruppe"], !n.choice && !n.slicing, () => change(() => app.setGroupKind(n, "group"))),
+        qc([makeShape({ group: true, choice: true, small: true }), "Auswahl"], n.choice, () => change(() => app.setGroupKind(n, "choice"))),
+        qc([makeShape({ group: true, slices: true, small: true }), "Slices"], !!n.slicing, () => change(() => app.setGroupKind(n, "slices"))),
       ]);
     if (n.conf === "C")
       chips("Bedingung", [
