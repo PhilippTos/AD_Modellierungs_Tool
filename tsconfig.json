@@ -1,0 +1,15 @@
+{
+  // Typprüfung ohne Build: TypeScript liest die JavaScript-Dateien samt JSDoc-Typen und meldet Fehler, erzeugt aber nichts.
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "strict": false,
+    "noImplicitAny": false,
+    "skipLibCheck": true
+  },
+  // 0.14: die Module ohne Oberfläche; app.js folgt mit der Gliederung (0.16)
+  "include": ["entwurf/lib/**/*.js", "types/**/*.d.ts"]
+}

@@ -1,0 +1,25 @@
+AD-Mod {{VERSION}} – Modellierungshilfe für ART-DECOR®-Datensätze
+====================================================================
+
+Öffnen
+------
+Liegt AD-Mod auf einem gemeinsamen Laufwerk: direkt von dort starten und einmal "Desktop-Verknuepfung anlegen.cmd"
+ausführen – die Verknüpfung zeigt dann immer auf die aktuell freigegebene Version (siehe VERSION.txt). Nicht kopieren.
+
+Sonst:
+1. Den ganzen Ordner an einen festen Ort legen (z. B. Dokumente\AD-Mod).
+2. "AD-Mod starten.cmd" doppelklicken – AD-Mod öffnet sich als eigenes Fenster (Microsoft Edge im App-Modus).
+   Alternativ AD-Mod.html direkt im Browser öffnen (Edge oder Chrome).
+3. Optional: "Desktop-Verknuepfung anlegen.cmd" doppelklicken – danach liegt "AD-Mod" auf dem Desktop.
+
+Daten
+-----
+- Gespeichert wird nur im eigenen Browser (localStorage und Browser-Datenbank). Die Seite schickt keine Daten irgendwohin.
+- Eine neue Version einfach über die alte AD-Mod.html kopieren – Modelle, Versionen und eigene Bausteine bleiben erhalten.
+- Wichtige Stände zusätzlich über "Speichern" als Datei sichern (.admod.json), z. B. zum Weitergeben an Kolleginnen und Kollegen.
+
+Hinweise
+--------
+- Windows fragt beim ersten Start einer heruntergeladenen .cmd-Datei eventuell nach ("Windows hat den PC geschützt"):
+  "Weitere Informationen" › "Trotzdem ausführen" – oder vorher in den Dateieigenschaften "Zulassen" anhaken.
+- Version und Änderungen: in AD-Mod unter Hilfe › Über AD-Mod.

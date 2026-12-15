@@ -1,0 +1,8 @@
+# erzeugt, lokal oder Fremdinhalt – nicht formatieren
+node_modules/
+dist/
+coverage/
+_lokal/
+export_datein/
+Beispiel_Datein/
+package-lock.json

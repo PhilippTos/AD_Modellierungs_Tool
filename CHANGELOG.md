@@ -1,0 +1,135 @@
+# Änderungen
+
+Versionsnummern nach [SemVer](https://semver.org/lang/de/): bis 1.0 ist AD-Mod ein Entwurf; Formatänderungen werden hier und in [docs/AUSTAUSCHFORMAT.md](docs/AUSTAUSCHFORMAT.md) vermerkt. Die Version steht unter _Hilfe › Über AD-Mod_ und im Feld `werkzeug` jeder gespeicherten und exportierten Datei.
+
+## Unveröffentlicht
+
+**Datenmodell 2 und Wertangaben**
+
+- Neues Modellformat `ad-mod-model-2` mit verbindlichem JSON-Schema (`docs/schema/ad-mod-model-2.schema.json`): einheitliche englische Schlüssel (`condition`, `provenance`, `target`), Herkunft als echtes Objekt statt JSON-Text, aufgeklappte Gruppen im Oberflächenzustand statt im Modell, eindeutige Formatnamen (`ad-mod-blocks-1`, `ad-mod-clipboard-1`), Speicherschlüssel ohne „entwurf“.
+- Ältere Stände werden beim Laden automatisch umgewandelt: Dateien, Browser-Speicher, Versionen, Sicherungen, eigene Bausteine, Zwischenablage. Die Austauschformate mit dem Import-Werkzeug bleiben unverändert.
+- **Wertangaben je Datentyp** (Abschnitt „Wertangaben“ in den Eigenschaften): Länge bei Text, Zeitgenauigkeit bei Datum, Wertebereiche mit Einheit und Nachkommastellen bei Zahlen, Vorgabewert – wie `valueDomain/property` in ART-DECOR®; fester Wert und Vorgabewert mit Eingabefeld passend zum Datentyp (Datumsauswahl, Zahl, Ja/Nein).
+- Wertangaben in Prüfleiste (Widersprüche, unpassender Datentyp, Werte außerhalb des Bereichs), Hover-Karte, Herkunft, Dokumentation, ART-DECOR®-XML (je Einheit eine `property`), JSON-Export (`valueDomain.properties`) und FHIR Logical Model (`maxLength`, `minValue`/`maxValue`).
+- Tests: Umwandlung, Wertangaben, Prüfung gespeicherter Dateien gegen das JSON-Schema (Ajv); 151 Modul-, 119 Oberflächenprüfungen.
+
+**Grundlage für 1.0: Werkzeuge und Tests** (keine Änderung an der Bedienung)
+
+- Entwicklungswerkzeuge über npm mit festen Versionen: ESLint, Prettier, TypeScript (nur Typprüfung, `tsc --checkJs`), jsdom, c8; `npm run check` prüft alles.
+- Einheitlicher Code-Stil (Prettier) und Zeilenenden LF (`.gitattributes`); ESLint-Befunde behoben (u. a. überholte Variable `storeOk`).
+- Typprüfung der Module in `entwurf/lib` mit JSDoc; Datenmodell und gemeinsames Objekt `window.ADM` in `types/adm.d.ts` beschrieben.
+- Tests nach Bereichen aufgeteilt und auf den Node-Testrunner umgestellt: `tests/unit` (je Modul, 127 Prüfungen), `tests/ui` (je Ablauf, 103 Prüfungen); neu: Lesen von `package.tgz`. Testabdeckung der Module: 97 % der Anweisungen.
+- GitHub Actions: Lint, Typprüfung, Formatierung, alle Tests und die gebaute Einzeldatei bei jedem Push.
+- `tools/freigeben.py` erkennt das neue Testlayout (ältere Tags weiterhin mit den früheren Tests).
+
+## 0.13.1 – 2026-12-15
+
+- Menüleiste oben: Knopf **Hell/Dunkel** (Mond/Sonne, gemerkt) und Knopf **Einklappen** – erst Übersicht mit offener oberster Ebene, nächster Klick alles zu, danach wieder Übersicht; Umschalt+Klick klappt alles auf. Die Fläche springt dabei an den Anfang.
+
+## 0.13.0 – 2026-12-15
+
+**Vorgaben: Obligation und Codesysteme als Satelliten**
+
+- Neue Kategorie „Vorgaben“ in der Bausteinleiste: **Obligation** (Erzeuger muss/soll befüllen, Empfänger anzeigen/verarbeiten) und **Codesysteme** (vorgesehene Codesysteme eines Kode-Elements) – als farbige Satelliten an den Elementen, sichtbar in den Ansichten Terminologie und Referenz-Abgleich.
+- Obligation wird als Eigenschaft `<Quelle>-Obligation-1` (z. B. `EHDS-1.0.0-Obligation-1 = befüllen: SHALL; anzeigen: SHOULD`) nach ART-DECOR® exportiert (JSON, XML, Dokumentation) und beim Laden wieder erkannt.
+- Codesysteme: Auswahl aus einer Tabelle mit OID/URL und Herkunftsangabe (u. a. ICD-10 mit Hinweis auf ICD-10-GM, ATC, EDQM, Orphanet, ISO 3166, ICD-O-3, NPU, DICOM, BCP 47, HL7-Codesysteme); daraus ein ValueSet anlegen oder das vorhandene ergänzen; Abgleich mit dem ValueSet in der Prüfleiste.
+
+**Ansicht „Herkunft“ (Alt+6)**
+
+- Zeigt, welche Elemente 1:1 aus einer Quelle stammen: **gefüllt** = fachlich unverändert übernommen, **nur Rand mit ✎** = aus der Quelle, aber verändert, **neutral** = eigenes Element; Kürzel am Element (EU Referenzmodell · AD ART-DECOR®-Datensatz · ↧ geerbt aus anderem Projekt · B Baustein), damit es nicht nur an der Farbe hängt.
+- Verglichen werden die fachlichen Felder (Kardinalität, Konformanz, Datentyp, Auswahl, ValueSet, fester Wert, Assoziationen, FHIR-Mapping, Obligation, Codesysteme); Namen, Beschreibungen und Status gelten als „Text angepasst“ und lassen die Füllung stehen.
+- Gruppen mit verändertem, neuem oder fehlendem Unterelement behalten die Füllung und bekommen einen Punkt „Inhalt verändert“.
+- Zähler je Quelle und Zustand in der Ansichtsleiste (anklicken hebt nur diese Gruppe hervor); Hover-Karte mit „alt → neu“; Abschnitt „Herkunft“ in den Eigenschaften mit „auf Quelle zurücksetzen“ je Feld.
+- Gemerkt wird die Herkunft beim Übernehmen aus dem Referenzmodell und beim Einfügen von Bausteinen; ART-DECOR® und Vererbung werden aus dem geladenen Ausgangsstand berechnet. Die Herkunft wird mit dem Modell gespeichert, aber nicht nach ART-DECOR® exportiert.
+
+**Referenzmodelle (z. B. EU-Modelle) vollständiger**
+
+- Obligations der EU (Obligations-Profile, je Kontext wie allgemein bzw. Labor) werden gelesen: Kennzeichen „S“/„s“ im Referenzbaum, Anzeige in Hover-Karte und Eigenschaften, beim Übernehmen als Obligation mit Konformanz R (SHALL); Prüfhinweis, wenn das eigene Element schwächer ist.
+- Bindungstexte: über 30 Codesysteme erkannt statt bisher drei; Zusätze wie „for units“ bleiben als Hinweis erhalten.
+- Datentypen: Period und Range werden beim Übernehmen zu Gruppen (Beginn/Ende bzw. untere/obere Grenze), Narrative zu Text, Reference/Resource mit Hinweis.
+- Herkunft (`requirements`) und Kommentare werden angezeigt; die Herkunft wird beim Übernehmen optional als Eigenschaft `<Kürzel>-<Version>-Quelle-1` gespeichert.
+- Geerbte Kopfdaten (z. B. `header`, `presentedForm`) als einklappbarer Block „Kopfdaten“; Paketangaben (Stand, Lizenz, Akteure, Abhängigkeiten) unter „Referenz“.
+- Gespeicherte Referenzen: Paket einmal neu laden, damit Obligations, Herkunft und Kopfdaten erscheinen.
+
+**Sonstiges**
+
+- Textdateien im Verteilpaket und `VERSION.txt` mit BOM (Umlaute auch in älteren Programmen richtig).
+- Schmale Fenster: Satelliten-Bausteine nur als Symbol, die Leiste bleibt einzeilig.
+
+## 0.12.0 – 2026-12-15
+
+**Verteilung über ein gemeinsames Laufwerk, Programmsymbol**
+
+- `tools/freigeben.py`: Freigabe auf einem gemeinsamen Laufwerk unter festem Namen – gebaut und getestet aus dem Git-Tag, nie zurück, Kopieren mit Zwischenname und Prüfsumme, Archiv früherer Versionen, `VERSION.txt` und `Freigaben.log`.
+- LIESMICH: Hinweis zum Start vom gemeinsamen Laufwerk.
+- Programmsymbol (`tools/icon.py`): `AD-Mod.ico` für die Desktop-Verknüpfung, dasselbe Motiv als Fenster- und Tab-Symbol (auch im Edge-App-Modus).
+
+## 0.11.0 – 2026-12-14
+
+**Echte Wertelisten-IDs aus ART-DECOR®**
+
+- Austauschformat: neues optionales Feld `ad.conceptList` (`id`, `ref`, `concepts` mit `id`, `name`, `codes`) in Dateien des Import-Werkzeugs; `inherit`, `contains` und `iddisplay` werden jetzt ebenfalls übernommen.
+- ART-DECOR®-XML: geladene Wertelisten mit ihren echten IDs, Konzepten und Codes unverändert zurückgeschrieben, Verweise als `<conceptList ref="…"/>`, feste Werte auf dem vorhandenen Konzept; der Hinweis „ID der Werteliste nicht bekannt“ erscheint nur noch bei älteren Dateien.
+
+**Einfacher öffnen und weitergeben**
+
+- Verteilpaket (`python tools/build.py`): `AD-Mod.html` als Einzeldatei mit allen Skripten, dazu „AD-Mod starten.cmd“ (eigenes Edge-Fenster im App-Modus, sonst Standardbrowser), „Desktop-Verknuepfung anlegen.cmd“ und `LIESMICH.txt` – als ZIP für GitHub-Releases.
+
+## 0.10.0 – 2026-12-14
+
+**Export als ART-DECOR®-XML** (_Datei › Als ART-DECOR®-XML exportieren …_)
+
+- Ausschnitt einer DECOR-Projektdatei mit `<datasets>` (Datensatz mit allen Konzepten) und `<terminology>` (Terminologie-Assoziationen, neu angelegte ValueSets) zum Einfügen in ein bestehendes Projekt.
+- Zweck wählbar: _für ART-DECOR® (Import)_ – mit Qualitätsschranke wie beim JSON-Export – oder _zur Ansicht/Prüfung_ mit Kommentaren zu Kardinalität, Konformanz und Prüfhinweisen.
+- IDs: geladene Elemente behalten ihre ART-DECOR®-ID; neue bekommen `<Basis-OID>.2.n` (Konzepte), `.11.n` (ValueSets), `.1.n` (Datensatz) – ohne Basis-OID Platzhalter `TEMP.…`.
+- Kardinalität, Auswahl und Bedingung nach den bisherigen Konventionen (Name bzw. Beschreibung); eine Transaktion mit echten Angaben folgt später.
+- Aufbau mit 70 Projektdateien aus ART-DECOR® abgeglichen: `desc` immer vorhanden, ganze Codesysteme als `completeCodeSystem`, neue ValueSets statisch gebunden, Code-Assoziationen mit `equivalence`.
+
+## 0.9.0 – 2026-12-14
+
+**Robuste Eingaben**
+
+- Jede Datei (Modell, Datensatz aus ART-DECOR®, Bausteine, Zwischenablage, Versionen) wird vollständig geprüft, _bevor_ etwas ersetzt wird: nicht lesbare Dateien werden mit Fundstelle abgewiesen, bereinigbare Auffälligkeiten (Zahl statt Text, Kardinalität „eins“, leere Listeneinträge, doppelte IDs) vor dem Laden aufgelistet.
+- Export- und Bausteindateien werden erkannt, wenn sie versehentlich als Modell geladen werden; Dateien aus einer neueren Version werden mit verständlicher Meldung abgewiesen.
+- Schutz der Darstellung: Tritt beim Anzeigen ein Fehler auf, wird die letzte Änderung zurückgenommen, statt einen fehlerhaften Stand zu speichern.
+- Startschutz: Ist der gespeicherte Stand nicht lesbar, wird nichts überschrieben; angeboten werden Rohdaten-Sicherung, automatische Sicherungen oder ein Neubeginn.
+
+**Sicherer Stand**
+
+- Rückgängig/Wiederholen umfasst jetzt auch den ART-DECOR®-Ausgangsstand (z. B. nach „Version wiederherstellen“ oder „Datensatz laden“).
+- Plausibilitätsprüfung vor dem Export als Änderungen: kein gemeinsames Element mit dem Ausgangsstand oder doppelte ART-DECOR®-Bezüge sperren den Export; mehr als 20 % gelöschte Elemente müssen ausdrücklich bestätigt werden.
+- Mehrere Tabs: ein zweiter Tab öffnet nur zur Ansicht (folgt den Änderungen, Bearbeitung übernehmbar); speichert ein anderer Tab unerwartet, hört dieser auf zu speichern statt zu überschreiben.
+- Ehrlicher Speicherstatus: zeigt an, ob im Schnellspeicher, in der Datenbank oder gar nicht gespeichert wurde.
+
+**Qualitätsschranke und Versionierung**
+
+- Export-Schranke: Fehler sperren den Export (Fundstellen anklickbar), Warnungen brauchen eine Bestätigung; Ein-Klick-Korrektur „Kardinalität aus den Namen entfernen“.
+- Werkzeug-Version (`werkzeug`) und Prüfergebnis (`pruefung`) in Exportdateien; Werkzeug-Version auch in Modell- und Bausteindateien.
+- Eigene Rückfragen statt Browser-Dialogen: nennen die Folgen und ob Rückgängig möglich ist.
+
+## 0.8.0
+
+Übersichtlichere Oberfläche: Ansichten (Struktur, Terminologie, Prüfung, Änderungen, Referenz-Abgleich), Menüs Datei/Ansicht/Hilfe, ziehbare Spalten, Fokus-Modus, Tastatur-Modellierung, Hover-Karte.
+
+## 0.7.0
+
+Versionen mit vollständigem Inhalt und Vergleich, automatische Sicherungen (IndexedDB), Dokumentation (HTML/PDF), Export als FHIR Logical Model, Logik in Modulen mit Tests.
+
+## 0.6.0
+
+Referenzmodell (FHIR-Paket, z. B. EU-Patient-Summary) als Vorlage und farbiger Abgleich; EU-Bindungen als ValueSets.
+
+## 0.5.0
+
+Laden aus ART-DECOR® über ein Import-Werkzeug, Änderungsansicht, Auswahlgruppen, Bedingungen, Mehrfachauswahl, Kopieren/Einfügen, Befehlspalette.
+
+## 0.4.0
+
+Neutrales Beispielmodell; Vorbereitung für die Veröffentlichung.
+
+## 0.3.0
+
+Bausteinbibliothek, eigene Bausteine, Codesystem-Auswahl im ValueSet-Editor.
+
+## 0.2.0
+
+Klickbarer Entwurf der Modellierungsfläche.

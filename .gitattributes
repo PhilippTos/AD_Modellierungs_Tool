@@ -1,0 +1,9 @@
+# Einheitliche Zeilenenden: LF im Repository und in der Arbeitskopie
+* text=auto eol=lf
+# Windows-Startdateien brauchen CRLF
+*.cmd text eol=crlf
+# Binärdateien
+*.ico binary
+*.png binary
+*.zip binary
+*.tgz binary

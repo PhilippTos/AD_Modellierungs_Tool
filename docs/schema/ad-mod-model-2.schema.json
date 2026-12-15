@@ -1,0 +1,253 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/PhilippTos/AD_Modellierungs_Tool/docs/schema/ad-mod-model-2.schema.json",
+  "title": "AD-Mod Modelldatei (Format ad-mod-model-2)",
+  "description": "Gespeicherter Arbeitsstand von AD-Mod (.admod.json). Ältere Dateien (ad-mod-1) wandelt AD-Mod beim Laden um. Austauschformate mit dem Import-Werkzeug: docs/AUSTAUSCHFORMAT.md.",
+  "type": "object",
+  "required": ["format", "model"],
+  "properties": {
+    "format": { "const": "ad-mod-model-2" },
+    "tool": {
+      "description": "erzeugendes Werkzeug",
+      "type": "object",
+      "properties": { "name": { "type": "string" }, "version": { "type": "string" } }
+    },
+    "savedAt": { "type": "string", "description": "Zeitpunkt (ISO 8601)" },
+    "model": { "$ref": "#/$defs/model" },
+    "basis": {
+      "description": "Ausgangsstand aus ART-DECOR® (Grundlage der Änderungsansicht); null ohne Bezug",
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "required": ["nodes"],
+          "properties": {
+            "quelle": { "description": "Herkunft laut Import-Werkzeug (Austauschformat, unverändert)", "type": ["object", "null"] },
+            "geladenAm": { "type": ["string", "null"] },
+            "nodes": { "type": "array", "items": { "$ref": "#/$defs/node" } }
+          }
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "text": {
+      "description": "zweisprachiger Text",
+      "type": "object",
+      "required": ["de", "en"],
+      "properties": { "de": { "type": "string" }, "en": { "type": "string" } },
+      "additionalProperties": false
+    },
+    "card": {
+      "description": "Kardinalität: Zahl ≥ 0, \"*\" oder null (unbekannt)",
+      "oneOf": [{ "type": "integer", "minimum": 0 }, { "const": "*" }, { "type": "null" }]
+    },
+    "coding": {
+      "type": "object",
+      "required": ["code", "system", "display"],
+      "properties": { "code": { "type": "string" }, "system": { "type": "string", "description": "OID oder kanonische URL" }, "display": { "type": "string" } }
+    },
+    "model": {
+      "type": "object",
+      "required": ["format", "name", "status", "target", "nodes"],
+      "properties": {
+        "format": { "const": "ad-mod-model-2" },
+        "name": { "$ref": "#/$defs/text" },
+        "status": { "type": "string" },
+        "target": {
+          "description": "Zielprojekt (Präfix) und Zieldatensatz in ART-DECOR®",
+          "type": "object",
+          "required": ["project", "dataset"],
+          "properties": { "project": { "type": "string" }, "dataset": { "type": "string" } },
+          "additionalProperties": false
+        },
+        "nodes": { "type": "array", "items": { "$ref": "#/$defs/node" } }
+      },
+      "additionalProperties": false
+    },
+    "node": {
+      "description": "Gruppe oder Element des Datensatzes",
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "name",
+        "desc",
+        "min",
+        "max",
+        "conf",
+        "status",
+        "vs",
+        "fixed",
+        "ta",
+        "fhir",
+        "props",
+        "condition",
+        "obl",
+        "cs",
+        "constraints",
+        "provenance"
+      ],
+      "properties": {
+        "id": { "type": "string" },
+        "type": { "enum": ["group", "item"] },
+        "name": { "$ref": "#/$defs/text" },
+        "desc": { "$ref": "#/$defs/text", "description": "Beschreibung (Klartext)" },
+        "min": { "$ref": "#/$defs/card" },
+        "max": { "$ref": "#/$defs/card" },
+        "conf": { "enum": ["R", "M", "C", "O", "NP"], "description": "Konformanz" },
+        "status": { "enum": ["draft", "new", "pending", "final", "deprecated"] },
+        "dtype": { "type": ["string", "null"], "description": "Datentyp (nur Elemente), z. B. code, string, date, quantity" },
+        "vs": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/valueSet" }] },
+        "fixed": {
+          "description": "fester Wert: kodiert (code/system/display) oder als value",
+          "oneOf": [{ "type": "null" }, { "allOf": [{ "$ref": "#/$defs/coding" }, { "required": ["value"], "properties": { "value": { "type": "string" } } }] }]
+        },
+        "ta": { "type": "array", "items": { "$ref": "#/$defs/coding" }, "description": "Terminologie-Assoziationen" },
+        "fhir": { "type": ["string", "null"], "description": "FHIR-Mapping (Export als Eigenschaft FHIR-Mapping-1)" },
+        "props": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "value"],
+            "properties": { "name": { "type": "string" }, "value": { "type": "string" } },
+            "additionalProperties": false
+          }
+        },
+        "condition": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/condition" }] },
+        "obl": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/obligation" }] },
+        "cs": {
+          "description": "vorgesehene Codesysteme; null = keine Angabe",
+          "oneOf": [{ "type": "null" }, { "type": "array", "items": { "type": "string" } }]
+        },
+        "constraints": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/constraints" }] },
+        "provenance": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/provenance" }] },
+        "ad": { "$ref": "#/$defs/artDecorRef" },
+        "choice": { "type": "boolean", "description": "Auswahlgruppe (nur Gruppen)" },
+        "children": { "type": "array", "items": { "$ref": "#/$defs/node" } }
+      },
+      "additionalProperties": false
+    },
+    "valueSet": {
+      "type": "object",
+      "required": ["mode", "displayName", "strength", "concepts", "includes"],
+      "properties": {
+        "mode": { "enum": ["new", "ref"], "description": "new = im Modell angelegt, ref = Verweis" },
+        "name": { "type": "string" },
+        "displayName": { "$ref": "#/$defs/text" },
+        "desc": { "type": "string" },
+        "status": { "type": "string" },
+        "version": { "type": "string" },
+        "strength": { "enum": ["required", "extensible", "preferred", "example"] },
+        "ref": { "type": "string" },
+        "concepts": {
+          "type": "array",
+          "items": { "allOf": [{ "$ref": "#/$defs/coding" }, { "properties": { "type": { "enum": ["L", "A", "D", "E"] } } }] }
+        },
+        "includes": { "type": "array", "items": { "type": "string" }, "description": "ganze Codesysteme" },
+        "note": { "type": "string" }
+      }
+    },
+    "condition": {
+      "description": "Bedingung (wirksam bei Konformanz C)",
+      "type": "object",
+      "required": ["rules", "otherwise", "text"],
+      "properties": {
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["ref", "op", "value", "then"],
+            "properties": {
+              "ref": { "type": "string", "description": "ID des Bezugselements" },
+              "op": { "enum": ["present", "absent", "equals"] },
+              "value": { "type": "string" },
+              "then": { "enum": ["R", "M", "NP"] }
+            },
+            "additionalProperties": false
+          }
+        },
+        "otherwise": { "enum": ["O", "NP"] },
+        "text": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "obligation": {
+      "description": "Verbindlichkeit: Erzeuger befüllen (prod), Empfänger anzeigen (disp) und verarbeiten (proc)",
+      "type": "object",
+      "required": ["prod", "disp", "proc", "src"],
+      "properties": {
+        "prod": { "enum": ["", "SHALL", "SHOULD", "MAY"] },
+        "disp": { "enum": ["", "SHALL", "SHOULD", "MAY"] },
+        "proc": { "enum": ["", "SHALL", "SHOULD", "MAY"] },
+        "src": { "type": "string", "description": "Quelle, bestimmt den Eigenschaftsnamen <src>-Obligation-1" }
+      },
+      "additionalProperties": false
+    },
+    "constraints": {
+      "description": "Wertangaben je Datentyp (wie valueDomain/property in ART-DECOR®)",
+      "type": "object",
+      "required": ["minLength", "maxLength", "timePrecision", "ranges", "defaultValue"],
+      "properties": {
+        "minLength": { "type": ["integer", "null"], "minimum": 0 },
+        "maxLength": { "type": ["integer", "null"], "minimum": 0 },
+        "timePrecision": { "type": "string", "pattern": "^((Y|YM|YMD|YMDH|YMDHM|YMDHMS)!?)?$" },
+        "ranges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["unit", "min", "max", "fractionDigits"],
+            "properties": {
+              "unit": { "type": "string" },
+              "min": { "type": ["number", "null"] },
+              "max": { "type": ["number", "null"] },
+              "fractionDigits": { "type": ["integer", "null"], "minimum": 0 }
+            },
+            "additionalProperties": false
+          }
+        },
+        "defaultValue": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "provenance": {
+      "description": "Herkunft: übernommen aus einem Referenzmodell (reference) oder eingefügt als Baustein (block)",
+      "type": "object",
+      "required": ["kind", "source", "key", "at", "snapshot", "textSnapshot", "childCount"],
+      "properties": {
+        "kind": { "enum": ["reference", "block"] },
+        "source": { "type": "string" },
+        "key": { "type": "string" },
+        "at": { "type": "string" },
+        "snapshot": { "type": "object", "description": "fachliche Felder beim Übernehmen" },
+        "textSnapshot": { "type": "object", "description": "Text-Felder beim Übernehmen" },
+        "childCount": { "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "artDecorRef": {
+      "description": "Bezug zum Konzept in ART-DECOR® (nur bei geladenen Elementen)",
+      "type": "object",
+      "required": ["id"],
+      "properties": {
+        "id": { "type": "string" },
+        "effectiveDate": { "type": "string" },
+        "lastModifiedDate": { "type": "string" },
+        "statusCode": { "type": "string" },
+        "ref": { "type": "string" },
+        "iddisplay": { "type": "string" },
+        "inherit": { "type": "object" },
+        "contains": {},
+        "conceptList": {
+          "type": "object",
+          "required": ["id", "ref", "concepts"],
+          "properties": {
+            "id": { "type": ["string", "null"] },
+            "ref": { "type": ["string", "null"] },
+            "concepts": { "type": "array" }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,20 @@
+# Gespeicherte ART-DECOR®-Seiten und Exporte bleiben lokal (können interne Adressen oder Sitzungsdaten enthalten)
+Beispiel_Datein/
+exporte/
+*.har
+# Später: lokale Modelle und Versionen des Servers
+modelle/
+# Nur lokal: Archiv früherer Entwürfe, Notizen zur Veröffentlichung
+_lokal/
+# Exporte und gespeicherte Modelle/Bausteine aus dem Tool (können Arbeitsstände enthalten)
+export_datein/
+modell_*.json
+*.admod.json
+ad-mod-bausteine*.json
+
+# Verteilpaket (tools/build.py) – wird als Release hochgeladen, nicht eingecheckt
+dist/
+
+# Entwicklungswerkzeuge (npm)
+node_modules/
+coverage/

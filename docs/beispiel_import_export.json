@@ -1,0 +1,365 @@
+{
+  "format": "ad-mod-1",
+  "quelle": {
+    "werkzeug": "Import-Werkzeug 1.0",
+    "server": "https://art-decor.example.org",
+    "projekt": "demo-",
+    "datensatz": {
+      "id": "2.999.1.1.1",
+      "effectiveDate": "2026-01-15T00:00:00",
+      "name": "Impfdokumentation (fiktiv)"
+    },
+    "geladenAm": "2026-12-11T15:00:00",
+    "umfang": "struktur+terminologie",
+    "hinweise": ["Frei erfundenes Beispiel – OIDs aus dem Beispielbereich 2.999.", "Wertelisten-IDs (ad.conceptList) aus ART-DECOR® übernommen."]
+  },
+  "name": {
+    "de": "Impfdokumentation (fiktiv)",
+    "en": ""
+  },
+  "ziel": {
+    "projekt": "demo-",
+    "datensatz": "Impfdokumentation (fiktiv)"
+  },
+  "nodes": [
+    {
+      "type": "group",
+      "ad": {
+        "id": "2.999.1.2.1",
+        "effectiveDate": "2026-01-15T00:00:00",
+        "lastModifiedDate": "2026-11-30T10:12:00",
+        "statusCode": "draft"
+      },
+      "name": {
+        "de": "Impfdokumentation",
+        "en": ""
+      },
+      "min": 1,
+      "max": 1,
+      "desc": {
+        "de": "Frei erfundener Beispiel-Datensatz zum Testen des Ladens aus ART-DECOR®.",
+        "en": ""
+      },
+      "status": "draft",
+      "props": [],
+      "ta": [],
+      "children": [
+        {
+          "type": "group",
+          "ad": {
+            "id": "2.999.1.2.2",
+            "effectiveDate": "2026-01-15T00:00:00",
+            "lastModifiedDate": "2026-11-30T10:12:00",
+            "statusCode": "draft"
+          },
+          "name": {
+            "de": "Impfung",
+            "en": ""
+          },
+          "min": 0,
+          "max": "*",
+          "desc": {
+            "de": "Einzelne Impfung.",
+            "en": ""
+          },
+          "status": "draft",
+          "props": [
+            {
+              "name": "Arbeitspaket",
+              "value": "AP 1"
+            }
+          ],
+          "ta": [],
+          "children": [
+            {
+              "type": "item",
+              "ad": {
+                "id": "2.999.1.2.3",
+                "effectiveDate": "2026-01-15T00:00:00",
+                "lastModifiedDate": "2026-11-30T10:12:00",
+                "statusCode": "draft",
+                "conceptList": {
+                  "id": "2.999.1.2.3.0",
+                  "ref": null,
+                  "concepts": []
+                }
+              },
+              "name": {
+                "de": "Impfstoff",
+                "en": ""
+              },
+              "min": 1,
+              "max": 1,
+              "dtype": "code",
+              "desc": {
+                "de": "Verabreichter Impfstoff.",
+                "en": ""
+              },
+              "status": "draft",
+              "props": [],
+              "ta": [],
+              "fhir": "Immunization.vaccineCode",
+              "vs": {
+                "mode": "ref",
+                "ref": "2.999.1.11.1",
+                "displayName": {
+                  "de": "Impfstoffe (fiktiv)",
+                  "en": ""
+                },
+                "strength": "required"
+              }
+            },
+            {
+              "type": "item",
+              "ad": {
+                "id": "2.999.1.2.4",
+                "effectiveDate": "2026-01-15T00:00:00",
+                "lastModifiedDate": "2026-11-30T10:12:00",
+                "statusCode": "draft"
+              },
+              "name": {
+                "de": "Impfdatum",
+                "en": ""
+              },
+              "min": 1,
+              "max": 1,
+              "dtype": "date",
+              "desc": {
+                "de": "Datum der Impfung.",
+                "en": ""
+              },
+              "status": "draft",
+              "props": [],
+              "ta": [],
+              "fhir": "Immunization.occurrence[x]"
+            },
+            {
+              "type": "item",
+              "ad": {
+                "id": "2.999.1.2.5",
+                "effectiveDate": "2026-01-15T00:00:00",
+                "lastModifiedDate": "2026-11-30T10:12:00",
+                "statusCode": "draft"
+              },
+              "name": {
+                "de": "Chargennummer",
+                "en": ""
+              },
+              "min": 0,
+              "max": 1,
+              "dtype": "string",
+              "desc": {
+                "de": "Chargennummer des Impfstoffs.",
+                "en": ""
+              },
+              "status": "draft",
+              "props": [],
+              "ta": [],
+              "fhir": "Immunization.lotNumber"
+            },
+            {
+              "type": "group",
+              "ad": {
+                "id": "2.999.1.2.6",
+                "effectiveDate": "2026-01-15T00:00:00",
+                "lastModifiedDate": "2026-11-30T10:12:00",
+                "statusCode": "draft"
+              },
+              "name": {
+                "de": "Zielerkrankung-Auswahl",
+                "en": ""
+              },
+              "min": 1,
+              "max": "*",
+              "desc": {
+                "de": "Gegen welche Erkrankung(en) wurde geimpft?",
+                "en": ""
+              },
+              "status": "draft",
+              "props": [],
+              "ta": [],
+              "children": [
+                {
+                  "type": "item",
+                  "ad": {
+                    "id": "2.999.1.2.7",
+                    "effectiveDate": "2026-01-15T00:00:00",
+                    "lastModifiedDate": "2026-11-30T10:12:00",
+                    "statusCode": "draft",
+                    "conceptList": {
+                      "id": "2.999.1.2.7.0",
+                      "ref": null,
+                      "concepts": []
+                    }
+                  },
+                  "name": {
+                    "de": "SNOMED CT-Code",
+                    "en": ""
+                  },
+                  "min": 0,
+                  "max": 1,
+                  "dtype": "code",
+                  "desc": {
+                    "de": "",
+                    "en": ""
+                  },
+                  "status": "draft",
+                  "props": [],
+                  "ta": [],
+                  "vs": {
+                    "mode": "new",
+                    "displayName": {
+                      "de": "Zielerkrankungen (SNOMED CT)",
+                      "en": ""
+                    },
+                    "includes": ["2.16.840.1.113883.6.96"],
+                    "strength": "required"
+                  }
+                },
+                {
+                  "type": "item",
+                  "ad": {
+                    "id": "2.999.1.2.8",
+                    "effectiveDate": "2026-01-15T00:00:00",
+                    "lastModifiedDate": "2026-11-30T10:12:00",
+                    "statusCode": "draft"
+                  },
+                  "name": {
+                    "de": "Freitext",
+                    "en": ""
+                  },
+                  "min": 0,
+                  "max": 1,
+                  "dtype": "string",
+                  "desc": {
+                    "de": "Zielerkrankung im Klartext.",
+                    "en": ""
+                  },
+                  "status": "draft",
+                  "props": [],
+                  "ta": []
+                }
+              ]
+            },
+            {
+              "type": "item",
+              "ad": {
+                "id": "2.999.1.2.9",
+                "effectiveDate": "2026-01-15T00:00:00",
+                "lastModifiedDate": "2026-11-30T10:12:00",
+                "statusCode": "draft"
+              },
+              "name": {
+                "de": "Folgeimpfung geplant am",
+                "en": ""
+              },
+              "min": 0,
+              "max": 1,
+              "dtype": "date",
+              "desc": {
+                "de": "Datum der nächsten geplanten Impfung.\n\nBedingung: Erforderlich, wenn die Grundimmunisierung noch nicht abgeschlossen ist.",
+                "en": ""
+              },
+              "status": "draft",
+              "props": [],
+              "ta": []
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "ad": {
+            "id": "2.999.1.2.10",
+            "effectiveDate": "2026-01-15T00:00:00",
+            "lastModifiedDate": "2026-11-30T10:12:00",
+            "statusCode": "draft"
+          },
+          "name": {
+            "de": "Impfende Person",
+            "en": ""
+          },
+          "min": 0,
+          "max": 1,
+          "desc": {
+            "de": "Wer hat geimpft?",
+            "en": ""
+          },
+          "status": "draft",
+          "props": [],
+          "ta": [],
+          "children": [
+            {
+              "type": "item",
+              "ad": {
+                "id": "2.999.1.2.11",
+                "effectiveDate": "2026-01-15T00:00:00",
+                "lastModifiedDate": "2026-11-30T10:12:00",
+                "statusCode": "draft"
+              },
+              "name": {
+                "de": "Name",
+                "en": ""
+              },
+              "min": 1,
+              "max": 1,
+              "dtype": "string",
+              "desc": {
+                "de": "Name der impfenden Person.",
+                "en": ""
+              },
+              "status": "draft",
+              "props": [],
+              "ta": []
+            },
+            {
+              "type": "item",
+              "ad": {
+                "id": "2.999.1.2.12",
+                "effectiveDate": "2026-01-15T00:00:00",
+                "lastModifiedDate": "2026-11-30T10:12:00",
+                "statusCode": "draft"
+              },
+              "name": {
+                "de": "LANR",
+                "en": ""
+              },
+              "min": 0,
+              "max": 1,
+              "dtype": "identifier",
+              "desc": {
+                "de": "Lebenslange Arztnummer.",
+                "en": ""
+              },
+              "status": "draft",
+              "props": [],
+              "ta": []
+            }
+          ]
+        },
+        {
+          "type": "item",
+          "ad": {
+            "id": "2.999.1.2.13",
+            "effectiveDate": "2026-01-15T00:00:00",
+            "lastModifiedDate": "2026-11-30T10:12:00",
+            "statusCode": "draft"
+          },
+          "name": {
+            "de": "Bemerkung",
+            "en": ""
+          },
+          "min": null,
+          "max": null,
+          "dtype": "text",
+          "desc": {
+            "de": "Freie Bemerkung (Kardinalität stand nicht im Namen).",
+            "en": ""
+          },
+          "status": "draft",
+          "props": [],
+          "ta": []
+        }
+      ]
+    }
+  ]
+}
