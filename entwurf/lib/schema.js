@@ -13,7 +13,7 @@
   const C = ADM.core;
 
   // Werkzeug- und Formatversionen
-  const VERSION = "0.13.1";
+  const VERSION = "0.15.0";
   const MODEL_FORMAT = "ad-mod-model-2"; // Modelldatei (.admod.json) und gespeicherter Stand
   const KNOWN_MODEL = ["ad-mod-1", "ad-mod-model-2"];
   const BLOCKS_FORMAT = "ad-mod-blocks-1"; // eigene Bausteine (früher ad-mod-bausteine-1)

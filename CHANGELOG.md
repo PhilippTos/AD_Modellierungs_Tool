@@ -2,7 +2,7 @@
 
 Versionsnummern nach [SemVer](https://semver.org/lang/de/): bis 1.0 ist AD-Mod ein Entwurf; Formatänderungen werden hier und in [docs/AUSTAUSCHFORMAT.md](docs/AUSTAUSCHFORMAT.md) vermerkt. Die Version steht unter _Hilfe › Über AD-Mod_ und im Feld `werkzeug` jeder gespeicherten und exportierten Datei.
 
-## Unveröffentlicht
+## 0.15.0 – 2026-12-15
 
 **Datenmodell 2 und Wertangaben**
 
