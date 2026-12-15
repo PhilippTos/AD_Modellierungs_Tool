@@ -14,7 +14,7 @@ const { ADM, C, S, ok, sample, clone } = require("../helpers/lib");
     r2.errors,
   );
   const r3 = mf({ nodes: [{ type: "group", name: { de: "Wurzel" }, children: [{ type: "item", name: { de: "A" } }, null] }] });
-  ok(!r3.ok && r3.errors[0].where === "Wurzel › Knoten 2" && /leer \(null\)/.test(r3.errors[0].text), "Knoten null → Fehler mit Pfad", r3.errors);
+  ok(!r3.ok && r3.errors[0].where === "Wurzel › Eintrag 2" && /leer \(null\)/.test(r3.errors[0].text), "Knoten null → Fehler mit Pfad", r3.errors);
   const r4 = mf({ nodes: [{ type: "item", name: { de: "A" }, min: "eins", max: "viele", dtype: "code" }] });
   ok(
     r4.ok && r4.model.nodes[0].min === null && r4.model.nodes[0].max === null && r4.nFix === 2,

@@ -10,6 +10,6 @@
     "noImplicitAny": false,
     "skipLibCheck": true
   },
-  // 0.14: die Module ohne Oberfläche; app.js folgt mit der Gliederung (0.16)
-  "include": ["entwurf/lib/**/*.js", "types/**/*.d.ts"]
+  // Logik (app/lib) und Oberfläche (app/ui); gemeinsame Typen in types/adm.d.ts
+  "include": ["app/ui/**/*.js", "app/lib/**/*.js", "types/**/*.d.ts"]
 }

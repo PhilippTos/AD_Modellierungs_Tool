@@ -1,16 +1,16 @@
-# AD_Modellierungs_Tool
+# AD-Mod
 
-Schlanke webbasierte Modellierungshilfe für den export von AD-Modellen
+**Modellierungshilfe für ART-DECOR®-Datensätze** – Datensätze per Drag & Drop aufbauen, prüfen und als Datei für den Import nach ART-DECOR® exportieren; dazu Dokumentation, FHIR Logical Model und ART-DECOR®-XML.
 
-**AD-Mod** – Modelle (z. B. neue MIOs) schnell per Drag & Drop entwerfen und als Datei für den Import nach ART-DECOR® exportieren.
+AD-Mod läuft vollständig im Browser, ohne Installation und ohne Server. Gespeichert wird im eigenen Browser und in Dateien, die man selbst speichert; die Anwendung sendet keine Daten. Den Import nach ART-DECOR® übernimmt ein getrenntes Import-Werkzeug.
 
-> **Stand: klickbarer Entwurf.** Alles ist bedienbar, aber es gibt noch keinen Server und keinen Import nach ART-DECOR®. Gespeichert wird nur im eigenen Browser (localStorage); die Seite schickt keine Daten irgendwohin.
+**Ausprobieren:** https://philipptos.github.io/AD_Modellierungs_Tool/
 
 ## Öffnen
 
 - **Am einfachsten:** unter _Releases_ die Datei `AD-Mod-<Version>.zip` herunterladen, entpacken, **„AD-Mod starten.cmd“** doppelklicken – AD-Mod öffnet sich als eigenes Fenster (Edge im App-Modus). „Desktop-Verknuepfung anlegen.cmd“ legt zusätzlich ein Symbol auf den Desktop.
 - **Nur eine Datei:** `AD-Mod.html` aus dem Release lässt sich auch einzeln weitergeben (Teams, Netzlaufwerk) und per Doppelklick öffnen. Eine neue Version einfach darüberkopieren – gespeicherte Modelle bleiben im Browser erhalten.
-- **Aus dem Quelltext:** Repository als ZIP herunterladen (_Code › Download ZIP_), entpacken, `entwurf/index.html` in Edge oder Chrome öffnen.
+- **Aus dem Quelltext:** Repository als ZIP herunterladen (_Code › Download ZIP_), entpacken, `app/index.html` in Edge oder Chrome öffnen.
 - Das Beispielmodell ist frei erfunden; die Codes stammen aus öffentlichen Codesystemen (HL7, LOINC, SNOMED CT).
 
 ## Was man ausprobieren kann
@@ -57,22 +57,22 @@ Am liebsten als **Issue** in diesem Repository (ein Thema je Issue, gern mit Scr
 python tools/build.py
 ```
 
-erzeugt in `dist/` (nicht eingecheckt): `AD-Mod.html` (alles in einer Datei), den Ordner `AD-Mod-<Version>/` mit Startdatei, Desktop-Verknüpfung und `LIESMICH.txt`, dieselben Dateien als `AD-Mod-<Version>.zip` und `RELEASE_NOTES_<Version>.md` (Abschnitt aus dem CHANGELOG). Die ZIP-Datei wird als Release auf GitHub hochgeladen (Tag `v<Version>`). `ADM_DIST=1 node tests/smoke.js` prüft die Einzeldatei.
+erzeugt in `dist/` (nicht eingecheckt): `AD-Mod.html` (alles in einer Datei), den Ordner `AD-Mod-<Version>/` mit Startdatei, Desktop-Verknüpfung und `LIESMICH.txt`, dieselben Dateien als `AD-Mod-<Version>.zip` und `RELEASE_NOTES_<Version>.md` (Abschnitt aus dem CHANGELOG). Die ZIP-Datei wird als Release auf GitHub hochgeladen (Tag `v<Version>`). `npm run test:dist` prüft die Einzeldatei.
 
 ## Freigabe auf einem gemeinsamen Laufwerk
 
 ```
-python tools/freigeben.py            # Version aus entwurf/lib/schema.js
+python tools/freigeben.py            # Version aus app/lib/schema.js
 python tools/freigeben.py --probe    # nur prüfen
 ```
 
 Legt die Version unter festem Namen (`AD-Mod.html`, Startdateien, `LIESMICH.txt`, `Änderungen.md`, `VERSION.txt`) in den Zielordner, frühere Versionen als ZIP unter `Archiv\`. Gebaut und getestet wird aus dem Git-Tag `v<Version>` (muss auf origin liegen), nicht aus dem Arbeitsstand; eine ältere oder schon freigegebene Version wird abgelehnt (`--erneut` erlaubt dieselbe noch einmal). Dateien werden unter Zwischennamen geschrieben, per Prüfsumme kontrolliert und dann ersetzt; `Freigaben.log` hält jede Freigabe fest. Zielordner und Pfad zu jsdom stehen nur lokal in `_lokal/freigabe.json`:
 
 ```json
-{ "ziel": "X:\Pfad\zum\Ordner", "jsdom": "C:/…/node_modules/jsdom" }
+{ "ziel": "X:\\Pfad\\zum\\Ordner", "jsdom": "C:/…/node_modules/jsdom" }
 ```
 
-Ablauf einer neuen Version: Version in `entwurf/lib/schema.js` und `CHANGELOG.md` → Tests → Commit, Tag `v<Version>`, Push → `python tools/build.py` und Release mit der ZIP → `python tools/freigeben.py`.
+Ablauf einer neuen Version: Version in `app/lib/schema.js` und `CHANGELOG.md` → Tests → Commit, Tag `v<Version>`, Push → `python tools/build.py` und Release mit der ZIP → `python tools/freigeben.py`.
 
 ## Entwicklung
 
@@ -84,7 +84,7 @@ npm run check          # alles: Lint, Typprüfung, Formatierung, Modul- und Ober
 npm test               # Modultests (tests/unit, node --test)
 npm run test:ui        # Oberflächentests mit jsdom (tests/ui)
 npm run test:dist      # Oberflächentests gegen die gebaute Einzeldatei dist/AD-Mod.html
-npm run coverage       # Testabdeckung der Module in entwurf/lib
+npm run coverage       # Testabdeckung der Module in app/lib
 npm run lint           # ESLint
 npm run typecheck      # tsc --checkJs: JSDoc-Typen, Datenmodell in types/adm.d.ts
 npm run format         # Prettier
@@ -92,17 +92,28 @@ npm run format         # Prettier
 
 - **Tests:** je Modul eine Datei in `tests/unit`, je Ablauf eine Datei in `tests/ui` (jede öffnet die Anwendung frisch); gemeinsame Hilfen in `tests/helpers`.
 - **Code-Stil:** Prettier (`.prettierrc.json`), ESLint (`eslint.config.js`), Zeilenenden LF (`.gitattributes`).
-- **Datenmodell:** Vertrag der Modelldatei in `docs/schema/ad-mod-model-2.schema.json` (JSON Schema), Beschreibung in `docs/AUSTAUSCHFORMAT.md` Abschnitt 3.
-- **Typen:** `types/adm.d.ts` beschreibt das gemeinsame Objekt `window.ADM` und das Datenmodell; geprüft werden zunächst die Module in `entwurf/lib`.
+- **Aufbau des Codes:** [docs/ARCHITEKTUR.md](docs/ARCHITEKTUR.md) – Module, Ladereihenfolge, Zustand, Befehle, Datenfluss, Tests.
+- **Datenmodell:** [docs/DATENMODELL.md](docs/DATENMODELL.md); verbindlicher Vertrag der Modelldatei in `docs/schema/ad-mod-model-2.schema.json` (JSON Schema). Austausch mit dem Import-Werkzeug: [docs/AUSTAUSCHFORMAT.md](docs/AUSTAUSCHFORMAT.md).
+- **Module der Oberfläche:** klassische Skripte in fester Reihenfolge (`index.html`); jedes hängt seine Funktionen an `ADM.app` und übernimmt die früherer Module per Destrukturierung, spätere ruft es als `app.<name>()` auf; veränderlicher gemeinsamer Zustand liegt in `ADM.app.state`. Für Tests und Fehlersuche: `ADM.debug`.
+- **Typen:** `types/adm.d.ts` beschreibt das gemeinsame Objekt `window.ADM` und das Datenmodell; `tsc --checkJs` prüft `app/lib` und `app/ui`.
+- **Gestaltung und Begriffe:** `docs/GLOSSAR.md` – verbindliche Begriffe, Schreibweisen, fünf Knopfarten, Symbole, Dialoge; Farben, Schrift und Radien nur über die Tokens in `app/style.css` (Kontrast geprüft in `tests/unit/contrast.test.js`).
 - **CI:** GitHub Actions (`.github/workflows/ci.yml`) führt bei jedem Push alle Prüfungen aus.
 
 ## Aufbau
 
-| Teil                        | Zweck                                                                                                                                                                        |
-| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `entwurf/`                  | Oberfläche (HTML, CSS, JavaScript ohne Build – läuft auch per Doppelklick)                                                                                                   |
-| `entwurf/lib/`              | Logik ohne Oberfläche: Kern, Schema-Prüfung, Änderungen, Text-Import, Referenzmodelle, FHIR- und DECOR-Export, Dokumentation, Ablage                                         |
-| `tests/`                    | `unit/` Modultests, `ui/` Oberflächentests, `helpers/` gemeinsame Hilfen                                                                                                     |
-| `tools/`                    | `build.py` (Verteilpaket), `freigeben.py` (Freigabe auf einem Laufwerk), `icon.py` (Programmsymbol), `verteilung/` (Startdatei, Desktop-Verknüpfung, LIESMICH für das Paket) |
-| `server/` _(geplant)_       | lokaler Python-Server (nur Standardbibliothek) mit Modellablage und Versionen                                                                                                |
-| Import-Werkzeug _(geplant)_ | Import der Exportdatei, Vorschau, gedrosseltes und protokolliertes Schreiben nach ART-DECOR® – zuerst nur in ein Übungsprojekt                                               |
+| Teil                        | Zweck                                                                                                                                                                             |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `app/`                      | `index.html`, `style.css` – JavaScript ohne Build, läuft auch per Doppelklick                                                                                                     |
+| `app/ui/`                   | Oberfläche in 25 Modulen (Grundlagen, Bedienelemente, Modell, Zustand, Fläche, Eigenschaften, Dateien, Menü, Exporte …); gemeinsames Objekt `ADM.app`, Zustand in `ADM.app.state` |
+| `app/lib/`                  | Logik ohne Oberfläche: Kern, Schema-Prüfung, Änderungen, Text-Import, Referenzmodelle, FHIR- und DECOR-Export, Dokumentation, Ablage                                              |
+| `docs/`                     | Architektur, Datenmodell, Austauschformat, Glossar, JSON Schema                                                                                                                   |
+| `tests/`                    | `unit/` Modultests, `ui/` Oberflächentests, `helpers/` gemeinsame Hilfen                                                                                                          |
+| `tools/`                    | `build.py` (Verteilpaket), `freigeben.py` (Freigabe auf einem Laufwerk), `icon.py` (Programmsymbol), `verteilung/` (Startdatei, Desktop-Verknüpfung, LIESMICH für das Paket)      |
+| `server/` _(geplant)_       | lokaler Python-Server (nur Standardbibliothek) mit Modellablage und Versionen                                                                                                     |
+| Import-Werkzeug _(geplant)_ | Import der Exportdatei, Vorschau, gedrosseltes und protokolliertes Schreiben nach ART-DECOR® – zuerst nur in ein Übungsprojekt                                                    |
+
+## Lizenz
+
+© 2026 PhilippTos. Alle Rechte vorbehalten – siehe [LICENSE](LICENSE). Der Quelltext ist zur Ansicht veröffentlicht; Nutzung, Vervielfältigung und Weitergabe nur mit Erlaubnis.
+
+ART-DECOR®, HL7®, FHIR®, SNOMED CT® und LOINC® sind Marken ihrer jeweiligen Inhaber; AD-Mod steht in keiner Verbindung zu ihnen.

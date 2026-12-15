@@ -12,7 +12,7 @@ const validate = new Ajv2020({ allErrors: true, strict: false }).compile(schema)
 // alter Stand im Browser-Speicher (Schlüssel und Format bis 0.14)
 const LEGACY = JSON.stringify({
   savedAt: 5,
-  ui: { vm: "struktur", zoom: 1 },
+  ui: { vm: "herkunft", lw: 300, hkFilter: "eu:gleich", zoom: 1 },
   model: {
     format: "ad-mod-1",
     name: { de: "Alter Stand", en: "" },
@@ -56,7 +56,7 @@ const blobText = (w, b) =>
 scenario(
   async ({ w, $, $$, key, nodeOf, pd, findIn, downloads }) => {
     // ---------- Umwandlung des alten Stands ----------
-    const m = w.ENTWURF.model();
+    const m = w.ADM.debug.model();
     ok(
       m.format === "ad-mod-model-2" && m.name.de === "Alter Stand" && m.target.project === "demo-",
       "alter Stand (Format 1) geladen und umgewandelt",
@@ -67,14 +67,23 @@ scenario(
       datum.condition && datum.condition.rules[0].op === "equals" && datum.condition.rules[0].value === "aktiv" && !("cond" in datum),
       "Bedingung im neuen Format",
     );
-    ok(w.ENTWURF.isOpen("n1") && !w.ENTWURF.isOpen("n4") && !("open" in findIn("Wurzel")), "Aufklappzustand übernommen, nicht mehr im Modell");
+    ok(w.ADM.debug.isOpen("n1") && !w.ADM.debug.isOpen("n4") && !("open" in findIn("Wurzel")), "Aufklappzustand übernommen, nicht mehr im Modell");
     ok(
       /Erforderlich, wenn „Status“ den Wert „aktiv“ hat/.test(
-        w.ADM.core.condSentence(datum, (id) => (w.ENTWURF.model().nodes[0].children.find((x) => x.id === id) || {}).name.de),
+        w.ADM.core.condSentence(datum, (id) => (w.ADM.debug.model().nodes[0].children.find((x) => x.id === id) || {}).name.de),
       ),
       "Bedingungssatz unverändert",
     );
-    w.ENTWURF.persist();
+    const u = w.ADM.debug.ui;
+    ok(
+      u.viewMode === "provenance" && u.listWidth === 300 && !("vm" in u) && !("lw" in u),
+      "Oberflächenschlüssel bis 0.15 umgewandelt (vm → viewMode, herkunft → provenance)",
+      {
+        viewMode: u.viewMode,
+        listWidth: u.listWidth,
+      },
+    );
+    w.ADM.debug.persist();
     await sleep(30);
     const st = JSON.parse(w.localStorage.getItem("ad-mod-state") || "null");
     ok(
@@ -98,8 +107,8 @@ scenario(
     minIn.value = "50";
     minIn.dispatchEvent(new w.Event("input"));
     await sleep(60);
-    w.ENTWURF.ui.checksOpen = true;
-    w.ENTWURF.render();
+    w.ADM.debug.ui.checksOpen = true;
+    w.ADM.debug.render();
     ok(/Wertangaben: Mindestlänge 50 größer als Höchstlänge 45/.test($("#check-list").textContent), "Prüfleiste meldet Widerspruch");
     minIn.value = "";
     minIn.dispatchEvent(new w.Event("input"));
@@ -115,16 +124,16 @@ scenario(
     await sleep(30);
     ok(findIn("Datum").constraints.timePrecision === "YMD", "Zeitgenauigkeit gesetzt");
     // fester Wert mit Datumsfeld
-    w.ENTWURF.model().nodes[0].children[1].fixed = { code: "", system: "", display: "", value: "" };
-    w.ENTWURF.render();
+    w.ADM.debug.model().nodes[0].children[1].fixed = { code: "", system: "", display: "", value: "" };
+    w.ADM.debug.render();
     await sleep(20);
     ok($("[data-k='fv-val']") && $("[data-k='fv-val']").type === "date", "fester Wert: Eingabefeld passend zum Datentyp (Datum)");
-    w.ENTWURF.model().nodes[0].children[1].fixed = null;
-    w.ENTWURF.render();
+    w.ADM.debug.model().nodes[0].children[1].fixed = null;
+    w.ADM.debug.render();
     // Quantität: Wertebereich je Einheit
     findIn("Status").dtype = "quantity";
     findIn("Status").constraints = null;
-    w.ENTWURF.render();
+    w.ADM.debug.render();
     pd(nodeOf("Status"));
     await sleep(450);
     key(w.document.body, "Escape");
@@ -146,10 +155,10 @@ scenario(
     ok(/0–500 kg 1 Nachkommastellen/.test($("#sec-werte").textContent), "Zusammenfassung der Wertangaben");
     findIn("Status").dtype = "string";
     findIn("Status").constraints = { minLength: null, maxLength: 45, timePrecision: "", ranges: [], defaultValue: "" };
-    w.ENTWURF.render();
+    w.ADM.debug.render();
 
     // ---------- Export und Datei ----------
-    const ex = w.ENTWURF.exportData().nodes[0].children;
+    const ex = w.ADM.debug.exportData().nodes[0].children;
     ok(
       ex[0].valueDomain.properties[0].maxLength === 45 && ex[1].valueDomain.properties[0].timeStampPrecision === "YMD",
       "JSON-Export: Wertangaben als valueDomain.properties",

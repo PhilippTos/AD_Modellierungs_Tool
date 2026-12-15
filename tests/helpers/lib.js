@@ -1,9 +1,9 @@
-// AD-Mod – gemeinsame Hilfen der Modultests (tests/unit): Module aus entwurf/lib laden, Beispielmodell, Prüfhilfe.
+// AD-Mod – gemeinsame Hilfen der Modultests (tests/unit): Module aus app/lib laden, Beispielmodell, Prüfhilfe.
 "use strict";
 const fs = require("fs"),
   path = require("path"),
   vm = require("vm");
-const LIB = path.join(__dirname, "..", "..", "entwurf", "lib");
+const LIB = path.join(__dirname, "..", "..", "app", "lib");
 const ctx = vm.createContext({ console, Response, Blob, TextDecoder, DecompressionStream, structuredClone });
 ctx.globalThis = ctx;
 for (const f of ["core.js", "schema.js", "diff.js", "outline.js", "fhir-ref.js", "fhir-export.js", "doc-export.js", "decor-export.js"])

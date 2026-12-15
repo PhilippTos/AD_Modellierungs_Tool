@@ -6,7 +6,7 @@ Gezeichnet über Distanzfunktionen mit Kantenglättung; kleine Größen (16, 24 
 
 Ausgabe:
   tools/verteilung/AD-Mod.ico   16, 20, 24, 32, 40, 48, 64, 96, 128, 256 px (PNG in ICO) – für die Desktop-Verknüpfung
-  entwurf/icon.svg              dasselbe Motiv als SVG – Favicon bzw. Fenstersymbol im Edge-App-Modus
+  app/icon.svg              dasselbe Motiv als SVG – Favicon bzw. Fenstersymbol im Edge-App-Modus
 Aufruf:  python tools/icon.py [--vorschau datei.png]
 """
 import io, math, os, struct, sys, zlib
@@ -120,7 +120,7 @@ def main():
     out = os.path.join(ROOT, "tools", "verteilung", "AD-Mod.ico")
     with open(out, "wb") as f:
         f.write(ico(imgs))
-    with io.open(os.path.join(ROOT, "entwurf", "icon.svg"), "w", encoding="utf-8", newline="\n") as f:
+    with io.open(os.path.join(ROOT, "app", "icon.svg"), "w", encoding="utf-8", newline="\n") as f:
         f.write(svg() + "\n")
     print("AD-Mod.ico:", ", ".join(str(n) for n, _ in imgs), "px –", os.path.getsize(out) // 1024, "KB")
     if "--vorschau" in sys.argv:

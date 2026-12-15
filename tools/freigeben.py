@@ -16,7 +16,7 @@ Ziel und Pfad zu jsdom stehen NICHT im Repository, sondern in _lokal/freigabe.js
   { "ziel": "X:\\\\Pfad\\\\zum\\\\Ordner", "jsdom": "C:/…/node_modules/jsdom" }
 
 Aufruf:
-  python tools/freigeben.py              Version aus entwurf/lib/schema.js freigeben
+  python tools/freigeben.py              Version aus app/lib/schema.js freigeben
   python tools/freigeben.py --probe      nur prüfen und anzeigen, was geschähe
   python tools/freigeben.py --version 0.11.0 --erneut   dieselbe Version noch einmal freigeben
 """
@@ -77,7 +77,7 @@ def main():
         except Exception:
             pass
     ap = argparse.ArgumentParser(description="AD-Mod auf dem gemeinsamen Laufwerk freigeben")
-    ap.add_argument("--version", help="freizugebende Version (Vorgabe: aus entwurf/lib/schema.js)")
+    ap.add_argument("--version", help="freizugebende Version (Vorgabe: aus app/lib/schema.js)")
     ap.add_argument("--probe", action="store_true", help="nur prüfen, nichts schreiben")
     ap.add_argument("--erneut", action="store_true", help="dieselbe Version erneut freigeben")
     ap.add_argument("--ziel", help="anderer Zielordner (z. B. zum Testen); Vorgabe aus _lokal/freigabe.json")
@@ -92,7 +92,7 @@ def main():
     if not jsdom:
         fail("Pfad zu jsdom fehlt (in _lokal/freigabe.json oder ADM_JSDOM) – ohne Oberflächentest keine Freigabe")
 
-    ver = a.version or re.search(r'const VERSION = "([^"]+)"', io.open(os.path.join(ROOT, "entwurf", "lib", "schema.js"), encoding="utf-8").read()).group(1)
+    ver = a.version or re.search(r'const VERSION = "([^"]+)"', io.open(os.path.join(ROOT, "app", "lib", "schema.js"), encoding="utf-8").read()).group(1)
     tag = "v" + ver
     print("AD-Mod %s freigeben → %s%s" % (ver, target, "  (Probe)" if a.probe else ""))
 
@@ -120,7 +120,8 @@ def main():
         run(["git", "archive", "--format=zip", "-o", arc, tag])
         src = os.path.join(work, "src")
         zipfile.ZipFile(arc).extractall(src)
-        env = dict(os.environ, ADM_JSDOM=jsdom)
+        # der ausgepackte Tag hat keine node_modules: Testabhängigkeiten (z. B. ajv) aus dem Repo nutzen
+        env = dict(os.environ, ADM_JSDOM=jsdom, NODE_PATH=os.path.join(ROOT, "node_modules"))
         # ab 0.14: node --test mit tests/unit und tests/ui; ältere Tags: tests/run.js und tests/smoke.js
         if os.path.isdir(os.path.join(src, "tests", "unit")):
             suites = [("Modultests", ["node", "--test", "tests/unit/*.test.js"]), ("Oberflächentests", ["node", "--test", "--test-concurrency=1", "tests/ui/*.test.js"])]

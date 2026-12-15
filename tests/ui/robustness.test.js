@@ -18,15 +18,15 @@ scenario(async ({ w, $, $$, app, key, nodeOf, pd, findIn, downloads }) => {
     inp.dispatchEvent(new w.Event("change"));
     await sleep(60);
   };
-  const before = JSON.stringify(w.ENTWURF.model());
+  const before = JSON.stringify(w.ADM.debug.model());
   await loadFile("kaputt.admod.json", { model: { nodes: [{ type: "group", name: { de: "G" }, children: "x" }] } });
   ok(
-    askDlg() && /nicht geladen/.test(askDlg().textContent) && /„G“/.test(askDlg().textContent) && JSON.stringify(w.ENTWURF.model()) === before,
+    askDlg() && /nicht geladen/.test(askDlg().textContent) && /„G“/.test(askDlg().textContent) && JSON.stringify(w.ADM.debug.model()) === before,
     "fehlerhafte Datei: Meldung mit Fundstelle, Modell unverändert",
   );
   await answer("OK");
   await loadFile("kein-json.json", "{ nodes: [");
-  ok(askDlg() && /kein gültiges JSON/.test(askDlg().textContent) && JSON.stringify(w.ENTWURF.model()) === before, "kein JSON: Meldung, Modell unverändert");
+  ok(askDlg() && /kein gültiges JSON/.test(askDlg().textContent) && JSON.stringify(w.ADM.debug.model()) === before, "kein JSON: Meldung, Modell unverändert");
   await answer("OK");
   await loadFile("export.json", { format: "ad-modell-1", nodes: [] });
   ok(askDlg() && /Exportdatei/.test(askDlg().textContent), "Exportdatei statt Modelldatei erkannt");
@@ -51,9 +51,9 @@ scenario(async ({ w, $, $$, app, key, nodeOf, pd, findIn, downloads }) => {
     askDlg() && askDlg().textContent.slice(0, 200),
   );
   await answer("Bereinigt laden");
-  const z = w.ENTWURF.model().nodes[0].children[0];
+  const z = w.ADM.debug.model().nodes[0].children[0];
   ok(
-    w.ENTWURF.model().name.de === "Zahlen" && z.name.de === "5" && z.min === null && z.props.length === 0,
+    w.ADM.debug.model().name.de === "Zahlen" && z.name.de === "5" && z.min === null && z.props.length === 0,
     "bereinigt geladen (Name als Text, Kardinalität unbekannt)",
   );
   w.document.getElementById("export-btn").click();
@@ -62,11 +62,11 @@ scenario(async ({ w, $, $$, app, key, nodeOf, pd, findIn, downloads }) => {
   $("#dlg-export").close();
   // Schutz der Darstellung: fehlerhafter Stand nach einer Änderung → letzte Änderung zurück, nichts gespeichert
   key(w.document.body, "Escape");
-  w.ENTWURF.model().nodes[0].children.push({ id: "kaputt1", type: "item", name: { de: {} }, desc: { de: "", en: "" }, min: 0, max: 1, props: [], ta: [] });
-  w.ENTWURF.render();
+  w.ADM.debug.model().nodes[0].children.push({ id: "kaputt1", type: "item", name: { de: {} }, desc: { de: "", en: "" }, min: 0, max: 1, props: [], ta: [] });
+  w.ADM.debug.render();
   await sleep(20);
   ok(
-    askDlg() && /zurückgenommen/.test(askDlg().textContent) && w.ADM.core.allNodes(w.ENTWURF.model().nodes).every((x) => typeof x.name.de === "string"),
+    askDlg() && /zurückgenommen/.test(askDlg().textContent) && w.ADM.core.allNodes(w.ADM.debug.model().nodes).every((x) => typeof x.name.de === "string"),
     "Darstellungsfehler: Stand zurückgenommen, Hinweis",
   );
   await answer("OK");
@@ -111,31 +111,34 @@ scenario(async ({ w, $, $$, app, key, nodeOf, pd, findIn, downloads }) => {
   };
   await loadFile("datensatz.json", adFile);
   await answer("Laden");
-  ok(w.ENTWURF.basis && w.ENTWURF.model().name.de === "Datensatz", "Datensatz aus ART-DECOR® geladen (mit Ausgangsstand)");
-  const alpha = w.ADM.core.allNodes(w.ENTWURF.model().nodes).find((x) => x.name.de === "Alpha");
-  const betaN = w.ADM.core.allNodes(w.ENTWURF.model().nodes).find((x) => x.name.de === "Beta");
-  ok(w.ENTWURF.hkOf(alpha.id).art === "ad" && w.ENTWURF.hkOf(alpha.id).status === "gleich", "ART-DECOR®-Datensatz als Quelle (1:1)");
+  ok(w.ADM.debug.baseline && w.ADM.debug.model().name.de === "Datensatz", "Datensatz aus ART-DECOR® geladen (mit Ausgangsstand)");
+  const alpha = w.ADM.core.allNodes(w.ADM.debug.model().nodes).find((x) => x.name.de === "Alpha");
+  const betaN = w.ADM.core.allNodes(w.ADM.debug.model().nodes).find((x) => x.name.de === "Beta");
+  ok(w.ADM.debug.provenanceOf(alpha.id).kind === "artdecor" && w.ADM.debug.provenanceOf(alpha.id).status === "same", "ART-DECOR®-Datensatz als Quelle (1:1)");
   betaN.max = "*";
-  w.ENTWURF.render();
+  w.ADM.debug.render();
   await sleep(10);
-  ok(w.ENTWURF.hkOf(betaN.id).status === "veraendert" && w.ENTWURF.hkOf(betaN.id).felder.join() === "card", "Änderung gegenüber ART-DECOR® erkannt");
+  ok(
+    w.ADM.debug.provenanceOf(betaN.id).status === "changed" && w.ADM.debug.provenanceOf(betaN.id).fields.join() === "card",
+    "Änderung gegenüber ART-DECOR® erkannt",
+  );
   betaN.max = 1;
-  w.ENTWURF.render();
+  w.ADM.debug.render();
   ok(
     alpha.obl &&
       alpha.obl.prod === "SHALL" &&
       alpha.obl.disp === "SHOULD" &&
       alpha.obl.src === "EHDS-1.0.0" &&
       !alpha.props.length &&
-      !w.ENTWURF.computeDiffCount,
+      !w.ADM.debug.computeDiffCount,
     "Obligation-Eigenschaft aus ART-DECOR® wird zur Obligation (Rückweg)",
   );
-  const xmlAd = w.ADM.decorExport.build(w.ENTWURF.model(), { zweck: "import" });
+  const xmlAd = w.ADM.decorExport.build(w.ADM.debug.model(), { zweck: "import" });
   ok(
     /<conceptList id="2\.999\.4\.7"\/>/.test(xmlAd.xml) && /conceptId="2\.999\.4\.7" valueSet="2\.999\.11\.1"/.test(xmlAd.xml) && !xmlAd.counts.unknownLists,
     "Werteliste aus der Datei des Import-Werkzeugs landet im ART-DECOR®-XML",
   );
-  const restoreP = w.ENTWURF.restoreVersion({
+  const restoreP = w.ADM.debug.restoreVersion({
     at: new Date().toISOString(),
     note: "ohne Basis",
     n: 1,
@@ -145,19 +148,22 @@ scenario(async ({ w, $, $$, app, key, nodeOf, pd, findIn, downloads }) => {
   await sleep(20);
   await answer("Wiederherstellen");
   await restoreP;
-  ok(w.ENTWURF.model().name.de === "Alt" && !w.ENTWURF.basis, "Version ohne Ausgangsstand wiederhergestellt");
-  w.ENTWURF.undo();
+  ok(w.ADM.debug.model().name.de === "Alt" && !w.ADM.debug.baseline, "Version ohne Ausgangsstand wiederhergestellt");
+  w.ADM.debug.undo();
   await sleep(20);
-  ok(w.ENTWURF.model().name.de === "Datensatz" && w.ENTWURF.basis && w.ENTWURF.basis.nodes.length === 1, "Rückgängig bringt Modell UND Ausgangsstand zurück");
-  w.ENTWURF.redo();
+  ok(
+    w.ADM.debug.model().name.de === "Datensatz" && w.ADM.debug.baseline && w.ADM.debug.baseline.nodes.length === 1,
+    "Rückgängig bringt Modell UND Ausgangsstand zurück",
+  );
+  w.ADM.debug.redo();
   await sleep(10);
-  w.ENTWURF.undo();
+  w.ADM.debug.undo();
   await sleep(10);
-  ok(w.ENTWURF.basis && w.ENTWURF.model().name.de === "Datensatz", "Wiederholen/Rückgängig bleiben konsistent");
+  ok(w.ADM.debug.baseline && w.ADM.debug.model().name.de === "Datensatz", "Wiederholen/Rückgängig bleiben konsistent");
   // Export-Schranke
-  const root = w.ENTWURF.model().nodes[0];
+  const root = w.ADM.debug.model().nodes[0];
   root.children[0].name.de = "Alpha [0..1]";
-  w.ENTWURF.render();
+  w.ADM.debug.render();
   w.document.getElementById("export-btn").click();
   await sleep(20);
   const fixBtn = $$("#ex-gate button").find((b) => /Kardinalität aus den Namen/.test(b.textContent));
@@ -165,7 +171,7 @@ scenario(async ({ w, $, $$, app, key, nodeOf, pd, findIn, downloads }) => {
   fixBtn.click();
   await sleep(20);
   ok(
-    w.ENTWURF.model().nodes[0].children[0].name.de === "Alpha" && !$$("#ex-gate button").some((b) => /Kardinalität aus den Namen/.test(b.textContent)),
+    w.ADM.debug.model().nodes[0].children[0].name.de === "Alpha" && !$$("#ex-gate button").some((b) => /Kardinalität aus den Namen/.test(b.textContent)),
     "Ein-Klick-Korrektur entfernt die Kardinalität",
   );
   ok(
@@ -173,8 +179,8 @@ scenario(async ({ w, $, $$, app, key, nodeOf, pd, findIn, downloads }) => {
     "ohne Einwände exportierbar, Datei mit Werkzeug-Version (ad-modell-2)",
   );
   $("#dlg-export").close();
-  w.ENTWURF.model().nodes[0].children[1].name.de = "";
-  w.ENTWURF.render();
+  w.ADM.debug.model().nodes[0].children[1].name.de = "";
+  w.ADM.debug.render();
   w.document.getElementById("export-btn").click();
   await sleep(20);
   ok($("#ex-save").disabled && /gesperrt/.test($("#ex-save").textContent) && /Name fehlt/.test($("#ex-gate").textContent), "Fehler sperren den Export");
@@ -182,8 +188,8 @@ scenario(async ({ w, $, $$, app, key, nodeOf, pd, findIn, downloads }) => {
   await sleep(10);
   ok(!downloads.some((d) => /^modell_/.test(d)), "gesperrter Export erzeugt keine Datei");
   $("#dlg-export").close();
-  w.ENTWURF.model().nodes[0].children = [];
-  w.ENTWURF.model().nodes[0].children.push({
+  w.ADM.debug.model().nodes[0].children = [];
+  w.ADM.debug.model().nodes[0].children.push({
     id: "nb",
     type: "item",
     name: { de: "Neu" },
@@ -200,7 +206,7 @@ scenario(async ({ w, $, $$, app, key, nodeOf, pd, findIn, downloads }) => {
     fhir: null,
     cond: null,
   });
-  w.ENTWURF.render();
+  w.ADM.debug.render();
   w.document.getElementById("export-btn").click();
   await sleep(20);
   ok(/auf „cancelled“/.test($("#ex-gate").textContent) && $("#ex-save").disabled, "viele Löschungen: ausdrückliche Bestätigung nötig");
@@ -222,11 +228,11 @@ scenario(async ({ w, $, $$, app, key, nodeOf, pd, findIn, downloads }) => {
     "Exportdatei gespeichert",
   );
   // Speicherstatus ohne Browser-Datenbank (jsdom): ehrlich anzeigen
-  w.ENTWURF.persist();
+  w.ADM.debug.persist();
   await sleep(50);
   ok(/ohne Datenbank/.test($("#saved").textContent), "Speicherstatus: ohne Datenbank angezeigt", $("#saved").textContent);
   // Eigene Rückfragen: Element mit Unterelementen löschen → eigener Dialog, Abbrechen ändert nichts
-  w.ENTWURF.undo();
+  w.ADM.debug.undo();
   await sleep(20);
   const grp = nodeOf("Wurzel");
   pd(grp);
@@ -240,15 +246,15 @@ scenario(async ({ w, $, $$, app, key, nodeOf, pd, findIn, downloads }) => {
     "Löschen fragt im eigenen Dialog (mit Hinweis auf Rückgängig)",
   );
   await answer("Abbrechen");
-  ok(!!w.ADM.core.allNodes(w.ENTWURF.model().nodes).find((x) => x.name.de === "Wurzel"), "Abbrechen löscht nichts");
+  ok(!!w.ADM.core.allNodes(w.ADM.debug.model().nodes).find((x) => x.name.de === "Wurzel"), "Abbrechen löscht nichts");
   // Nur-Ansicht (zweiter Tab)
-  w.ENTWURF.enterReadOnly("other");
+  w.ADM.debug.enterReadOnly("other");
   await sleep(20);
-  const cntBefore = w.ADM.core.allNodes(w.ENTWURF.model().nodes).length;
+  const cntBefore = w.ADM.core.allNodes(w.ADM.debug.model().nodes).length;
   key(nodeOf("Wurzel"), "n");
   await sleep(20);
   ok(
-    !!$(".ro-bar") && /nur Ansicht/.test($("#saved").textContent) && w.ADM.core.allNodes(w.ENTWURF.model().nodes).length === cntBefore && $("#props").inert,
+    !!$(".ro-bar") && /nur Ansicht/.test($("#saved").textContent) && w.ADM.core.allNodes(w.ADM.debug.model().nodes).length === cntBefore && $("#props").inert,
     "zweiter Tab: nur Ansicht, Änderungen gesperrt",
   );
 });

@@ -119,7 +119,7 @@
   /** Name mit angehängter Kardinalität, wie er in ART-DECOR® steht. @param {AdmNode} n @param {"de" | "en"} l @returns {string} */
   const fullName = (n, l) => (n.name[l] || "").trim() + (cardKnown(n) ? ` [${card(n)}]` : "");
   // Bedingung als einheitlicher Satz – wird an die Beschreibung angehängt (ART-DECOR® kennt Bedingungen nur in Transaktionen)
-  const DANN = { R: "erforderlich", M: "verpflichtend", NP: "nicht erlaubt", O: "optional" };
+  const THEN_TEXT = { R: "erforderlich", M: "verpflichtend", NP: "nicht erlaubt", O: "optional" };
   /** Bedingung als einheitlicher Satz. @param {AdmNode} n @param {((id: string) => string | null) | null} [nameOf] @returns {string} */
   function condSentence(n, nameOf) {
     const c = n.condition;
@@ -129,11 +129,11 @@
       .map((r) => {
         const nmx = nameOf ? nameOf(r.ref) : null,
           x = nmx != null ? `„${nmx || "(ohne Namen)"}“` : "„(gelöschtes Element)“";
-        const bed = r.op === "absent" ? `${x} nicht angegeben ist` : r.op === "equals" ? `${x} den Wert „${r.value || "…"}“ hat` : `${x} angegeben ist`;
-        return `${DANN[r.then]}, wenn ${bed}`;
+        const clause = r.op === "absent" ? `${x} nicht angegeben ist` : r.op === "equals" ? `${x} den Wert „${r.value || "…"}“ hat` : `${x} angegeben ist`;
+        return `${THEN_TEXT[r.then]}, wenn ${clause}`;
       });
     let t = parts.join("; ");
-    if (parts.length) t += `; sonst ${DANN[c.otherwise]}.`;
+    if (parts.length) t += `; sonst ${THEN_TEXT[c.otherwise]}.`;
     if (t) t = t.charAt(0).toUpperCase() + t.slice(1);
     const extra = (c.text || "").trim();
     return t || extra ? "Bedingung: " + [t, extra].filter(Boolean).join(" ") : "";
@@ -391,7 +391,7 @@
     card,
     cardKnown,
     fullName,
-    DANN,
+    DANN: THEN_TEXT,
     condSentence,
     composedDesc,
     vsTechName,

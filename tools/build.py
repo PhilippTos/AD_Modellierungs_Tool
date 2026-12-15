@@ -11,7 +11,7 @@ Aufruf:  python tools/build.py
 import base64, io, os, re, shutil, sys, zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = os.path.join(ROOT, "entwurf")
+SRC = os.path.join(ROOT, "app")
 DIST = os.path.join(ROOT, "dist")
 EXTRA = os.path.join(ROOT, "tools", "verteilung")
 
@@ -24,7 +24,7 @@ def read(p):
 def version():
     m = re.search(r'const VERSION = "([^"]+)"', read(os.path.join(SRC, "lib", "schema.js")))
     if not m:
-        sys.exit("Version in entwurf/lib/schema.js nicht gefunden")
+        sys.exit("Version in app/lib/schema.js nicht gefunden")
     return m.group(1)
 
 
@@ -48,7 +48,7 @@ def build_html(ver):
     icon = base64.b64encode(read(os.path.join(SRC, "icon.svg")).strip().encode("utf-8")).decode("ascii")
     html = html.replace('href="icon.svg"', 'href="data:image/svg+xml;base64,' + icon + '"')
     html = re.sub(r"<title>[^<]*</title>", "<title>AD-Mod " + ver + "</title>", html, count=1)
-    html = html.replace("<head>", "<head>\n<!-- AD-Mod " + ver + " – Einzeldatei, erzeugt mit tools/build.py aus entwurf/ -->", 1)
+    html = html.replace("<head>", "<head>\n<!-- AD-Mod " + ver + " – Einzeldatei, erzeugt mit tools/build.py aus app/ -->", 1)
     # Prüfungen: nichts Lokales mehr nachzuladen, alle Skripte eingebettet
     left = re.findall(r'<(?:script|link|img)[^>]+(?:src|href)="(?!https?:|data:|#)[^"]+"', html)
     if n_css != 1 or not scripts or left:

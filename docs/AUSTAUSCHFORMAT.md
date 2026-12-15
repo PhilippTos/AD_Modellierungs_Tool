@@ -138,33 +138,7 @@ Beide Varianten haben denselben Aufbau. `ad-modell-1` entsteht für neu entworfe
 
 ## 3. Modelldatei (`ad-mod-model-2`, Endung `.admod.json`)
 
-Gespeicherter Arbeitsstand von AD-Mod (Datenmodell 2, ab 0.15). **Verbindlicher Vertrag: [`docs/schema/ad-mod-model-2.schema.json`](schema/ad-mod-model-2.schema.json)** (JSON Schema 2020-12; die Tests prüfen gespeicherte Dateien dagegen).
-
-```json
-{ "format": "ad-mod-model-2", "tool": { "name": "AD-Mod", "version": "…" }, "savedAt": "…",
-  "model": { "format": "ad-mod-model-2", "name": { "de", "en" }, "status", "target": { "project", "dataset" }, "nodes": [ … ] },
-  "basis": { "quelle", "geladenAm", "nodes": [ … ] } | null }
-```
-
-Knoten: `id`, `type` (`group`/`item`), `name`/`desc` (`{ de, en }`), `min`/`max` (Zahl, `"*"` oder `null` = unbekannt), `conf`, `status`, `dtype`, `vs`, `fixed`, `ta`, `fhir`, `props`, `obl`, `cs`, dazu
-
-| Feld                 | Inhalt                                                                                                                                                                                            |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `condition`          | `{ rules: [{ ref, op: "present" \| "absent" \| "equals", value, then: "R" \| "M" \| "NP" }], otherwise: "O" \| "NP", text }`                                                                      |
-| `constraints`        | Wertangaben je Datentyp (wie `valueDomain/property` in ART-DECOR®): `{ minLength, maxLength, timePrecision, ranges: [{ unit, min, max, fractionDigits }], defaultValue }` – `null` = keine Angabe |
-| `provenance`         | Herkunft: `{ kind: "reference" \| "block", source, key, at, snapshot, textSnapshot, childCount }` – Grundlage der Ansicht „Herkunft“; wird nicht nach ART-DECOR® exportiert                       |
-| `ad`                 | Bezug zum Konzept in ART-DECOR® (wie in Abschnitt 1)                                                                                                                                              |
-| `choice`, `children` | nur Gruppen                                                                                                                                                                                       |
-
-Ob eine Gruppe aufgeklappt ist, gehört zum Oberflächenzustand, nicht zum Modell.
-
-**Ältere Dateien (`ad-mod-1`, bis 0.14)** wandelt AD-Mod beim Laden um: `cond` (`da`/`fehlt`/`wert`, `wert`, `dann`, `sonst`) → `condition`, `herkunft` (Abdruck als JSON-Text) → `provenance`, `ziel` → `target`, `werkzeug`/`gespeichert` → `tool`/`savedAt`, `open` → Oberflächenzustand. Ebenso Bausteindateien (`ad-mod-bausteine-1` → `ad-mod-blocks-1` mit `blocks`) und die Zwischenablage (`ad-mod-clip-1` → `ad-mod-clipboard-1`). Die Austauschformate der Abschnitte 1 und 2 bleiben unverändert.
-
-Beim Laden prüft AD-Mod die ganze Datei, bevor das aktuelle Modell ersetzt wird:
-
-- **nicht lesbar** (kein JSON, `nodes` keine Liste, Knoten kein Objekt, Unterelemente keine Liste, zu tief verschachtelt, neueres Format wie `ad-mod-model-3`) ⇒ nichts wird geladen, Meldung mit Fundstelle (Pfad der Knoten);
-- **bereinigbar** (Zahl statt Text, Kardinalität „eins“, leere Einträge in Listen, doppelte IDs …) ⇒ die Bereinigungen werden vor dem Laden aufgelistet und erst nach Bestätigung übernommen;
-- eine Exportdatei (`ad-modell-*`) oder Bausteindatei wird als solche erkannt und abgewiesen.
+Der gespeicherte Arbeitsstand ist kein Austauschformat; er ist in [DATENMODELL.md](DATENMODELL.md) beschrieben (Vertrag: [`schema/ad-mod-model-2.schema.json`](schema/ad-mod-model-2.schema.json)).
 
 ---
 

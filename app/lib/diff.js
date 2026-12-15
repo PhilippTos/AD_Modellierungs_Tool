@@ -58,34 +58,34 @@
       const stable = stableSet(curSeq, (k) => bIdx.get(k).sibs.indexOf(k));
       list.forEach((n) => {
         const k = key(n);
-        if (!k || !bIdx.has(k) || cur.has(k)) res.set(idOf(n), { art: "neu", felder: [] });
+        if (!k || !bIdx.has(k) || cur.has(k)) res.set(idOf(n), { kind: "added", fields: [] });
         else {
           cur.add(k);
           const b = bIdx.get(k),
             a = sig(n),
             o = b.sig,
-            felder = Object.keys(a).filter((f) => a[f] !== o[f]);
+            fields = Object.keys(a).filter((f) => a[f] !== o[f]);
           const moved = b.parentKey !== parentKey || !stable.has(k);
-          if (felder.length || moved) res.set(idOf(n), { art: felder.length ? "geaendert" : "verschoben", felder, moved, vonParent: b.parentKey });
+          if (fields.length || moved) res.set(idOf(n), { kind: fields.length ? "changed" : "moved", fields, moved, fromParent: b.parentKey });
         }
-        walkC(n.children || [], k && bIdx.has(k) ? k : "neu:" + idOf(n));
+        walkC(n.children || [], k && bIdx.has(k) ? k : "new:" + idOf(n));
       });
     };
     walkC(curNodes, null);
-    const entfernt = [];
+    const removed = [];
     const count = (n) => 1 + (n.children || []).reduce((a, c) => a + count(c), 0);
     const walkR = (list, parentKey) =>
       list.forEach((n, i) => {
         const k = key(n);
-        if (k && !cur.has(k)) entfernt.push({ node: n, key: k, parentKey, index: i, k: count(n) });
+        if (k && !cur.has(k)) removed.push({ node: n, key: k, parentKey, index: i, k: count(n) });
         else walkR(n.children || [], k || parentKey);
       });
     walkR(baseNodes, null);
-    const counts = { neu: 0, geaendert: 0, verschoben: 0, entfernt: entfernt.length };
+    const counts = { added: 0, changed: 0, moved: 0, removed: removed.length };
     res.forEach((v) => {
-      counts[v.art]++;
+      counts[v.kind]++;
     });
-    return { res, entfernt, counts };
+    return { res, removed, counts };
   }
 
   ADM.diff = { compute, stableSet };

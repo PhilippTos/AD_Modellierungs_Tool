@@ -214,8 +214,8 @@
                 .replace(/[^a-z0-9]+/g, "-")
                 .replace(/^-|-$/g, "");
             const ov = (n.props.find((q) => q.name === `${pre}-Mapping-Overlap-1`) || {}).value,
-              kom = (n.props.find((q) => q.name === `${pre}-Mapping-Kommentar-1`) || {}).value;
-            maps.push({ identity: id, map: p.value, comment: [ov && `Overlap: ${ov}`, kom].filter(Boolean).join(" – ") || undefined });
+              mapComment = (n.props.find((q) => q.name === `${pre}-Mapping-Kommentar-1`) || {}).value;
+            maps.push({ identity: id, map: p.value, comment: [ov && `Overlap: ${ov}`, mapComment].filter(Boolean).join(" – ") || undefined });
             mappings.set(id, pre);
           });
         if (maps.length) e.mapping = maps;

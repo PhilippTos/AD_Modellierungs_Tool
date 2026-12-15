@@ -7,7 +7,7 @@
     "test": "node --test tests/unit/*.test.js",
     "test:ui": "node --test --test-concurrency=1 tests/ui/*.test.js",
     "test:dist": "python tools/build.py && node --test --test-concurrency=1 tests/ui/*.test.js",
-    "coverage": "c8 --include=entwurf/lib/** --reporter=text-summary --reporter=text node --test tests/unit/*.test.js",
+    "coverage": "c8 --include=app/lib/** --reporter=text-summary --reporter=text node --test tests/unit/*.test.js",
     "lint": "eslint .",
     "typecheck": "tsc -p tsconfig.json",
     "format": "prettier --write .",

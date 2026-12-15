@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>AD-Mod – Entwurf</title>
+    <title>AD-Mod</title>
     <link rel="stylesheet" href="style.css" />
     <link rel="icon" type="image/svg+xml" href="icon.svg" />
   </head>
@@ -18,57 +18,58 @@
           <div class="ddw">
             <button class="mb dd-btn" data-menu="m-datei" aria-haspopup="true" aria-expanded="false">Datei</button>
             <div class="dd menu-dd" id="m-datei" hidden>
-              <button class="mi" data-act="new">Neues leeres Modell</button>
-              <button class="mi" data-act="sample">Beispielmodell laden</button>
-              <button class="mi" data-act="load">Modelldatei laden …</button>
-              <button class="mi" data-act="save">Modell als Datei speichern</button>
+              <button class="mi" data-cmd="new"></button>
+              <button class="mi" data-cmd="sample"></button>
+              <button class="mi" data-cmd="load"></button>
+              <button class="mi" data-cmd="save"></button>
               <hr />
-              <button class="mi" data-act="load-ad">Datensatz aus ART-DECOR® laden …</button>
-              <button class="mi" data-act="ref-load">Referenzmodell laden (FHIR-Paket) …</button>
+              <button class="mi" data-cmd="load-ad"></button>
+              <button class="mi" data-cmd="ref-load"></button>
               <hr />
-              <button class="mi" data-act="version-save">Version speichern …</button>
-              <button class="mi" data-act="versions">Versionen und Sicherungen …</button>
+              <button class="mi" data-cmd="version-save"></button>
+              <button class="mi" data-cmd="versions"></button>
               <hr />
-              <button class="mi" data-act="export">Export für ART-DECOR® …</button>
-              <button class="mi" data-act="doc">Dokumentation erzeugen (HTML/PDF) …</button>
-              <button class="mi" data-act="fhir">Als FHIR Logical Model exportieren …</button>
-              <button class="mi" data-act="decor">Als ART-DECOR®-XML exportieren …</button>
+              <button class="mi" data-cmd="export"></button>
+              <button class="mi" data-cmd="doc"></button>
+              <button class="mi" data-cmd="fhir"></button>
+              <button class="mi" data-cmd="decor"></button>
               <hr />
-              <button class="mi" data-act="reset">Entwurf zurücksetzen</button>
+              <button class="mi" data-cmd="reset"></button>
             </div>
           </div>
           <div class="ddw">
             <button class="mb dd-btn" data-menu="m-ansicht" aria-haspopup="true" aria-expanded="false">Ansicht</button>
             <div class="dd menu-dd" id="m-ansicht" hidden>
               <div class="dd-cap">Markierungen auf der Fläche</div>
-              <button class="mi" data-act="vm-struktur"><span class="ck" id="ck-vm-struktur"></span>Struktur<span class="kbd">Alt+1</span></button>
-              <button class="mi" data-act="vm-terminologie"><span class="ck" id="ck-vm-terminologie"></span>Terminologie<span class="kbd">Alt+2</span></button>
-              <button class="mi" data-act="vm-pruefung"><span class="ck" id="ck-vm-pruefung"></span>Prüfung<span class="kbd">Alt+3</span></button>
-              <button class="mi" data-act="vm-aenderungen"><span class="ck" id="ck-vm-aenderungen"></span>Änderungen<span class="kbd">Alt+4</span></button>
-              <button class="mi" data-act="vm-eu"><span class="ck" id="ck-vm-eu"></span>Referenz-Abgleich<span class="kbd">Alt+5</span></button>
-              <button class="mi" data-act="vm-herkunft"><span class="ck" id="ck-vm-herkunft"></span>Herkunft<span class="kbd">Alt+6</span></button>
+              <button class="mi" data-cmd="vm-structure"></button>
+              <button class="mi" data-cmd="vm-terminology"></button>
+              <button class="mi" data-cmd="vm-checks"></button>
+              <button class="mi" data-cmd="vm-changes"></button>
+              <button class="mi" data-cmd="vm-reference"></button>
+              <button class="mi" data-cmd="vm-provenance"></button>
               <hr />
-              <button class="mi" data-act="list"><span class="ck" id="ck-list"></span>Liste links</button>
-              <button class="mi" data-act="refpane"><span class="ck" id="ck-refpane"></span>Referenzmodell links</button>
-              <button class="mi" data-act="props"><span class="ck" id="ck-props"></span>Eigenschaften rechts</button>
-              <button class="mi" data-act="focus"><span class="ck" id="ck-focus"></span>Nur Fläche (Fokus)<span class="kbd">Strg+.</span></button>
+              <button class="mi" data-cmd="list"></button>
+              <button class="mi" data-cmd="refpane"></button>
+              <button class="mi" data-cmd="props"></button>
+              <button class="mi" data-cmd="focus"></button>
               <hr />
-              <button class="mi" data-act="expand">Alles aufklappen</button>
-              <button class="mi" data-act="collapse">Alles zuklappen</button>
-              <button class="mi" data-act="fit">Alles einpassen</button>
+              <button class="mi" data-cmd="expand"></button>
+              <button class="mi" data-cmd="collapse"></button>
+              <button class="mi" data-cmd="fit"></button>
               <hr />
-              <button class="mi" data-act="quick"><span class="ck" id="ck-quick"></span>Schnellmenü beim Anklicken</button>
-              <button class="mi" data-act="theme">Hell / Dunkel umschalten</button>
+              <button class="mi" data-cmd="quick"></button>
+              <button class="mi" data-cmd="theme"></button>
             </div>
           </div>
           <div class="ddw">
             <button class="mb dd-btn" data-menu="m-hilfe" aria-haspopup="true" aria-expanded="false">Hilfe</button>
             <div class="dd menu-dd" id="m-hilfe" hidden>
-              <button class="mi" data-act="cmdk">Befehlspalette<span class="kbd">Strg+K</span></button>
-              <button class="mi" data-act="keys">Tastenkürzel …</button>
-              <button class="mi" data-act="legend">Legende: Formen und Farben</button>
+              <button class="mi" data-cmd="cmdk"></button>
+              <button class="mi" data-cmd="welcome"></button>
+              <button class="mi" data-cmd="keys"></button>
+              <button class="mi" data-cmd="legend"></button>
               <hr />
-              <button class="mi" data-act="about">Über AD-Mod <span class="kbd" id="app-ver">0.15.0</span></button>
+              <button class="mi" data-cmd="about"><span class="kbd" id="app-ver">0.18.0</span></button>
             </div>
           </div>
           <button class="mb" id="save-btn" title="Modell als Datei speichern">Speichern</button>
@@ -92,16 +93,18 @@
           </svg>
         </button>
         <button class="mb icon" id="theme-btn" title="Dunkel / Hell umschalten" aria-label="Dunkelmodus" aria-pressed="false"></button>
-        <button class="mb icon" id="cmdk-btn" title="Befehlspalette (Strg+K)" aria-label="Befehlspalette">⌘</button>
-        <button class="mb icon" id="undo" title="Rückgängig (Strg+Z)" aria-label="Rückgängig">↶</button>
-        <button class="mb icon" id="redo" title="Wiederholen (Strg+Y)" aria-label="Wiederholen">↷</button>
+        <button class="mb icon" id="cmdk-btn" title="Befehlspalette (Strg+K)" aria-label="Befehlspalette" data-icon="search"></button>
+        <button class="mb icon" id="undo" title="Rückgängig (Strg+Z)" aria-label="Rückgängig" data-icon="undo"></button>
+        <button class="mb icon" id="redo" title="Wiederholen (Strg+Y)" aria-label="Wiederholen" data-icon="redo"></button>
       </header>
 
       <!-- Bausteinleiste (Skizze: Element | Terminologien | FHIR) -->
       <div class="tools" id="tools">
         <div class="tools-r">
           <div class="ddw">
-            <button class="tool-b dd-btn" id="lib-btn" aria-haspopup="true" aria-expanded="false">Bausteine ▾</button>
+            <button class="btn dd-btn" id="lib-btn" aria-haspopup="true" aria-expanded="false">
+              Bausteine<span class="ic-end" data-icon="chevronDown"></span>
+            </button>
             <div class="dd wide" id="lib" hidden></div>
           </div>
           <input class="search" id="search" type="search" placeholder="Suchen …" aria-label="Element suchen" />
@@ -110,9 +113,11 @@
 
       <div class="main" id="main">
         <nav class="rail" aria-label="Seitenleisten">
-          <button class="rail-b" id="list-btn" aria-pressed="false" title="Liste links ein-/ausblenden"><span class="ri">☰</span><span>Liste</span></button>
+          <button class="rail-b" id="list-btn" aria-pressed="false" title="Liste links ein-/ausblenden">
+            <span class="ri" data-icon="list"></span><span>Liste</span>
+          </button>
           <button class="rail-b" id="ref-btn" aria-pressed="false" title="Referenzmodell links ein-/ausblenden">
-            <span class="ri">◎</span><span>Referenz</span>
+            <span class="ri" data-icon="target"></span><span>Referenz</span>
           </button>
         </nav>
         <aside class="listpane" id="listpane" hidden aria-label="Liste">
@@ -121,7 +126,7 @@
               <button id="lp-list" aria-pressed="true" title="Liste – Klick schwenkt die Fläche">Liste</button
               ><button id="lp-ref" aria-pressed="false" title="Referenzmodell (z. B. EU) als Vorlage und Vergleich">Referenz</button>
             </div>
-            <button class="x" id="list-x" title="Ausblenden">✕</button>
+            <button class="btn-icon" id="list-x" title="Ausblenden" aria-label="Liste ausblenden" data-icon="close"></button>
           </div>
           <div class="tree" id="tree" role="tree" aria-label="Modell als Liste"></div>
           <div class="refpane" id="refpane" hidden></div>
@@ -131,23 +136,18 @@
           <div class="viewbar overlay" id="viewbar" role="group" aria-label="Markierungen auf der Fläche"></div>
           <button class="focus-exit overlay" id="focus-exit" hidden>Fokus beenden (Esc)</button>
           <div class="pan" id="pan"><div class="stage" id="stage" role="tree" aria-label="Modell"></div></div>
-          <div class="note-ov overlay" id="note">
-            <span
-              >Entwurf zum Ausprobieren – gespeichert wird nur in diesem Browser. Das Beispielmodell ist frei erfunden; die Codes stammen aus öffentlichen
-              Codesystemen. Bedeutung der Formen und Farben: <b>?</b> unten rechts.</span
-            >
-            <button class="x" id="note-x" title="Hinweis ausblenden">✕</button>
-          </div>
           <div class="empty-ov" id="empty" hidden>Gruppe oder Element aus der Leiste hierher ziehen</div>
           <div class="legend overlay" id="legend" hidden></div>
           <div class="zoombar overlay" aria-label="Zoom">
-            <button id="z-out" title="Verkleinern">−</button><button id="z-val" title="auf 100 %">100 %</button><button id="z-in" title="Vergrößern">+</button
-            ><button id="z-fit" title="Alles einpassen">⤢</button><button id="z-leg" title="Legende: Formen und Farben" aria-pressed="false">?</button>
+            <button id="z-out" title="Verkleinern" aria-label="Verkleinern" data-icon="minus"></button><button id="z-val" title="auf 100 %">100 %</button
+            ><button id="z-in" title="Vergrößern" aria-label="Vergrößern" data-icon="plus"></button
+            ><button id="z-fit" title="Alles einpassen" aria-label="Alles einpassen" data-icon="fit"></button
+            ><button id="z-leg" title="Legende: Formen und Farben" aria-label="Legende" aria-pressed="false" data-icon="help"></button>
           </div>
           <div class="pop overlay" id="pop" hidden></div>
         </section>
         <div class="split" id="split-r" role="separator" aria-orientation="vertical" aria-label="Breite der Eigenschaften" title="Breite ziehen"></div>
-        <aside class="props" id="props" aria-label="Eigenschaften des ausgewählten Objekts"></aside>
+        <aside class="props" id="props" aria-label="Eigenschaften des ausgewählten Eintrags"></aside>
         <button class="props-open" id="props-open" hidden title="Eigenschaften einblenden"><span>Eigenschaften</span></button>
       </div>
 
@@ -193,6 +193,9 @@
       <div class="dlg-h"><h2>Tastenkürzel und Maus</h2></div>
       <div class="dlg-b">
         <table class="keys">
+          <caption>
+            Maus und Bearbeiten
+          </caption>
           <tr>
             <td>Baustein aus der Leiste ziehen</td>
             <td>auf ein Element: davor/danach · auf eine Gruppe: hinein</td>
@@ -231,7 +234,7 @@
           </tr>
           <tr>
             <td>↑ ↓ ← →</td>
-            <td>durch das Modell, Gruppen auf-/zuklappen</td>
+            <td>durch das Modell, Gruppen auf-/einklappen</td>
           </tr>
           <tr>
             <td>Enter</td>
@@ -246,20 +249,8 @@
             <td>mehrere auswählen · Bereich auswählen (auch Umschalt + ↑/↓)</td>
           </tr>
           <tr>
-            <td>Strg + A</td>
-            <td>alle sichtbaren Objekte auswählen</td>
-          </tr>
-          <tr>
             <td>Strg + C · Strg + X · Strg + V</td>
             <td>kopieren · ausschneiden · einfügen – auch zwischen Modellen; eingerückter Text (z. B. aus Word) wird zur Struktur</td>
-          </tr>
-          <tr>
-            <td>Strg + K</td>
-            <td>Befehlspalette: Aktionen, Bausteine, „Gehe zu“</td>
-          </tr>
-          <tr>
-            <td>Strg + D · Entf</td>
-            <td>duplizieren · löschen (auch für mehrere)</td>
           </tr>
           <tr>
             <td>1 · ? · * · +</td>
@@ -273,24 +264,85 @@
             <td>Tab · Umschalt + Tab</td>
             <td>einrücken (in die Gruppe davor) · ausrücken</td>
           </tr>
-          <tr>
-            <td>Alt + 1 … 5</td>
-            <td>Markierungen: Struktur · Terminologie · Prüfung · Änderungen · Referenz-Abgleich</td>
-          </tr>
-          <tr>
-            <td>Strg + .</td>
-            <td>nur Fläche (Fokus) ein/aus</td>
-          </tr>
-          <tr>
-            <td>Strg + Z · Strg + Y</td>
-            <td>rückgängig · wiederholen</td>
-          </tr>
+        </table>
+        <table class="keys">
+          <caption>
+            Befehle
+          </caption>
+          <tbody id="keys-cmds"></tbody>
         </table>
       </div>
       <div class="dlg-f"><button class="btn primary" id="keys-close">Schließen</button></div>
     </dialog>
 
     <dialog id="dlg-vs" class="vsdlg" aria-label="ValueSet"></dialog>
+
+    <dialog id="dlg-welcome" class="info-dlg">
+      <div class="dlg-h"><h2>Willkommen bei AD-Mod</h2></div>
+      <div class="dlg-b">
+        <p>AD-Mod hilft, Datensätze für ART-DECOR® aufzubauen, zu prüfen und für den Import vorzubereiten – direkt im Browser, ohne Installation.</p>
+        <ol class="steps-big">
+          <li>
+            <b>Modell aufbauen</b>
+            <span
+              >Gruppen und Elemente aus der Leiste auf die Fläche ziehen oder Bausteine einfügen; Datentyp, Kardinalität und Terminologie im Schnellmenü, alles
+              Weitere rechts in den Eigenschaften.</span
+            >
+          </li>
+          <li>
+            <b>Prüfen</b>
+            <span
+              >Die Prüfleiste unten meldet Fehler und Warnungen. Die Ansichten oben auf der Fläche zeigen Terminologie, Änderungen, Referenz-Abgleich und
+              Herkunft.</span
+            >
+          </li>
+          <li>
+            <b>Exportieren</b>
+            <span
+              >„Export für ART-DECOR®“ erzeugt die Datei für das Import-Werkzeug; außerdem gibt es Dokumentation, FHIR Logical Model und ART-DECOR®-XML.</span
+            >
+          </li>
+        </ol>
+        <p class="info-box">
+          <b>Daten bleiben bei Ihnen.</b> AD-Mod sendet nichts an einen Server. Gespeichert wird im Speicher dieses Browsers und in Dateien, die Sie selbst
+          speichern. Das Beispielmodell ist frei erfunden.
+        </p>
+      </div>
+      <div class="dlg-f">
+        <button class="btn-link" id="welcome-keys" type="button">Tastenkürzel</button>
+        <span class="spacer"></span>
+        <button class="btn" id="welcome-empty" type="button">Leer beginnen</button>
+        <button class="btn primary" id="welcome-go" type="button">Mit dem Beispiel starten</button>
+      </div>
+    </dialog>
+
+    <dialog id="dlg-about" class="info-dlg">
+      <div class="dlg-h"><h2>Über AD-Mod</h2></div>
+      <div class="dlg-b">
+        <p><b>AD-Mod</b> <span id="about-ver"></span> – Modellierungshilfe für ART-DECOR®-Datensätze.</p>
+        <p class="about-meta" id="about-formats"></p>
+        <h3>Lizenz</h3>
+        <p>© 2026 PhilippTos. Alle Rechte vorbehalten. Nutzung, Vervielfältigung und Weitergabe nur mit Erlaubnis des Urhebers.</p>
+        <h3>Datenschutz</h3>
+        <ul>
+          <li>AD-Mod läuft vollständig im Browser und baut selbst keine Verbindung zu einem Server auf – keine Konten, kein Tracking, keine Cookies.</li>
+          <li>
+            Modell, Einstellungen, Versionen und Sicherungen liegen im Speicher dieses Browsers; Dateien entstehen nur, wenn Sie sie speichern oder exportieren.
+          </li>
+          <li>
+            Wird AD-Mod über GitHub Pages geöffnet, verarbeitet GitHub beim Abruf der Seite technische Verbindungsdaten (z. B. die IP-Adresse) nach seinen
+            Datenschutzbestimmungen.
+          </li>
+        </ul>
+        <h3>Marken</h3>
+        <p>
+          ART-DECOR®, HL7®, FHIR®, SNOMED CT® und LOINC® sind Marken ihrer jeweiligen Inhaber. AD-Mod ist ein unabhängiges Werkzeug und steht in keiner
+          Verbindung zu ihnen.
+        </p>
+        <p class="about-meta">Änderungen je Version: CHANGELOG.md im Repository.</p>
+      </div>
+      <div class="dlg-f"><button class="btn primary" id="about-close" type="button">Schließen</button></div>
+    </dialog>
 
     <script src="lib/core.js"></script>
     <script src="lib/schema.js"></script>
@@ -301,6 +353,30 @@
     <script src="lib/doc-export.js"></script>
     <script src="lib/decor-export.js"></script>
     <script src="lib/store.js"></script>
-    <script src="app.js"></script>
+    <script src="ui/base.js"></script>
+    <script src="ui/widgets.js"></script>
+    <script src="ui/model.js"></script>
+    <script src="ui/block-library.js"></script>
+    <script src="ui/state.js"></script>
+    <script src="ui/changes.js"></script>
+    <script src="ui/view.js"></script>
+    <script src="ui/canvas.js"></script>
+    <script src="ui/editing.js"></script>
+    <script src="ui/valueset-editor.js"></script>
+    <script src="ui/block-bar.js"></script>
+    <script src="ui/reference.js"></script>
+    <script src="ui/list.js"></script>
+    <script src="ui/keyboard.js"></script>
+    <script src="ui/properties.js"></script>
+    <script src="ui/checks-panel.js"></script>
+    <script src="ui/files.js"></script>
+    <script src="ui/menu.js"></script>
+    <script src="ui/exports.js"></script>
+    <script src="ui/command-palette.js"></script>
+    <script src="ui/help.js"></script>
+    <script src="ui/commands.js"></script>
+    <script src="ui/hover-card.js"></script>
+    <script src="ui/tabs.js"></script>
+    <script src="ui/main.js"></script>
   </body>
 </html>

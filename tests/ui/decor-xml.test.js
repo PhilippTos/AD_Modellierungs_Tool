@@ -4,7 +4,7 @@ const { scenario, ok, sleep } = require("../helpers/ui");
 
 scenario(async ({ w, $, $$, app, key, nodeOf, pd, findIn, downloads }) => {
   // ART-DECOR®-XML: Dialog, Schranke bei Warnungen, Datei mit XML-Parser prüfen
-  w.ENTWURF.openDecorDialog();
+  w.ADM.debug.openDecorDialog();
   await sleep(20);
   const dd = $("#dlg-decor"),
     exB = [...dd.querySelectorAll("button")].find((b) => b.textContent === "Exportieren");
@@ -32,8 +32,8 @@ scenario(async ({ w, $, $$, app, key, nodeOf, pd, findIn, downloads }) => {
   const doc = new w.DOMParser().parseFromString(await blobText(xmlBlob), "application/xml");
   ok(!doc.getElementsByTagName("parsererror").length && doc.documentElement.nodeName === "decor", "XML-Parser: wohlgeformt, Wurzel <decor>");
   ok(
-    doc.querySelectorAll("dataset > concept").length === w.ENTWURF.model().nodes.length &&
-      doc.querySelectorAll("dataset concept[statusCode]").length === w.ADM.core.allNodes(w.ENTWURF.model().nodes).length,
+    doc.querySelectorAll("dataset > concept").length === w.ADM.debug.model().nodes.length &&
+      doc.querySelectorAll("dataset concept[statusCode]").length === w.ADM.core.allNodes(w.ADM.debug.model().nodes).length,
     "ein concept je Knoten, Baum wie im Modell",
   );
   ok(

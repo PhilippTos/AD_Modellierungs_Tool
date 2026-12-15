@@ -1,6 +1,6 @@
 // AD-Mod – gemeinsame Hilfen der Oberflächentests (tests/ui): Anwendung in jsdom öffnen, Eingaben auslösen, Prüfhilfe.
 // Jede Testdatei öffnet die Anwendung frisch (eigener Browser-Speicher) und ist damit unabhängig von den anderen.
-// npm run test:dist (oder ADM_DIST=1) prüft statt entwurf/ die gebaute Einzeldatei dist/AD-Mod.html (tools/build.py).
+// npm run test:dist (oder ADM_DIST=1) prüft statt app/ die gebaute Einzeldatei dist/AD-Mod.html (tools/build.py).
 "use strict";
 const fs = require("fs"),
   path = require("path");
@@ -14,7 +14,7 @@ try {
   if (process.env.ADM_JSDOM) ({ JSDOM } = require(process.env.ADM_JSDOM));
 }
 
-const DIR = path.join(__dirname, "..", "..", "entwurf");
+const DIR = path.join(__dirname, "..", "..", "app");
 // gebaute Einzeldatei prüfen: ADM_DIST=1 oder über npm run test:dist (npm vererbt den Skriptnamen an die Testprozesse)
 const DIST = !!process.env.ADM_DIST || process.env.npm_lifecycle_event === "test:dist";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -81,6 +81,7 @@ async function openApp(opts = {}) {
         errors.push("prompt() benutzt");
         return d;
       };
+      if (!opts.welcome) w.localStorage.setItem("ad-mod-welcome-seen", "1");
       for (const [k, v] of Object.entries(opts.storage || {})) w.localStorage.setItem(k, v);
       w.addEventListener("error", (e) => errors.push(e.message));
     },
@@ -97,7 +98,7 @@ async function openApp(opts = {}) {
     el2.dispatchEvent(new w.PointerEvent("pointerdown", { bubbles: true, button: 0, clientX: 1, clientY: 1 }));
     w.dispatchEvent(new w.PointerEvent("pointerup", { bubbles: true, button: 0, clientX: 1, clientY: 1 }));
   };
-  const findIn = (name) => w.ADM.core.allNodes(w.ENTWURF.model().nodes).find((x) => x.name.de === name);
+  const findIn = (name) => w.ADM.core.allNodes(w.ADM.debug.model().nodes).find((x) => x.name.de === name);
   return { w, $, $$, app, key, nodeOf, pd, findIn, errors, downloads };
 }
 

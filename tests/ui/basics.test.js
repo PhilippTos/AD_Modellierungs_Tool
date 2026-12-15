@@ -3,11 +3,11 @@
 const { scenario, ok, sleep } = require("../helpers/ui");
 
 scenario(async ({ w, $, $$, app, key, nodeOf, pd, findIn, downloads }) => {
-  ok(!!w.ENTWURF && !!w.ADM && !!w.ADM.core, "Seite geladen, Module vorhanden");
+  ok(!!w.ADM.debug && !!w.ADM && !!w.ADM.core, "Seite geladen, Module vorhanden");
   ok(w.document.querySelectorAll("#stage .node").length > 5, "Beispielmodell auf der Fläche", w.document.querySelectorAll("#stage .node").length);
   ok(/Fehler/.test(w.document.getElementById("check-counts").textContent), "Prüfleiste gefüllt");
   // Befehle
-  w.ENTWURF.openDocDialog();
+  w.ADM.debug.openDocDialog();
   await sleep(20);
   ok(w.document.getElementById("dlg-doc").open, "Dialog Dokumentation");
   [...w.document.querySelectorAll("#dlg-doc button")].find((b) => /HTML speichern/.test(b.textContent)).click();
@@ -17,7 +17,7 @@ scenario(async ({ w, $, $$, app, key, nodeOf, pd, findIn, downloads }) => {
     "Dokumentation gespeichert",
     downloads.filter((d) => typeof d === "string"),
   );
-  w.ENTWURF.openFhirDialog();
+  w.ADM.debug.openFhirDialog();
   await sleep(20);
   ok(/Elemente/.test(w.document.querySelector("#dlg-fhir .fx-warn").textContent), "FHIR-Dialog mit Vorschau");
   [...w.document.querySelectorAll("#dlg-fhir button")].find((b) => b.textContent === "Exportieren").click();
@@ -31,28 +31,28 @@ scenario(async ({ w, $, $$, app, key, nodeOf, pd, findIn, downloads }) => {
   ok(/"format": "ad-modell-1"/.test(w.document.getElementById("ex-json").textContent), "Export-Dialog (ad-modell-1)");
   w.document.getElementById("dlg-export").close();
   // Versionen ohne IndexedDB: verständliche Meldung statt Absturz
-  w.ENTWURF.renderVersions && (await w.ENTWURF.renderVersions());
+  w.ADM.debug.renderVersions && (await w.ADM.debug.renderVersions());
   ok(/Datenbank ist nicht verfügbar|Noch keine/.test(w.document.getElementById("ver-body").textContent), "Versionen ohne Datenbank: Hinweis");
   // Vergleich mit einer Version (Inhalt im Speicher)
-  const m = JSON.parse(JSON.stringify(w.ENTWURF.model()));
-  w.ENTWURF.startCompare({ at: new Date().toISOString(), note: "Test", n: 1, model: m });
-  w.ENTWURF.model().nodes[0].children[0].name.de = "Umbenannt";
-  w.ENTWURF.render();
+  const m = JSON.parse(JSON.stringify(w.ADM.debug.model()));
+  w.ADM.debug.startCompare({ at: new Date().toISOString(), note: "Test", n: 1, model: m });
+  w.ADM.debug.model().nodes[0].children[0].name.de = "Umbenannt";
+  w.ADM.debug.render();
   await sleep(20);
   ok(
     /1 geändert/.test(w.document.getElementById("diff-counts").textContent),
     "Vergleich mit Version zeigt Änderung",
     w.document.getElementById("diff-counts").textContent,
   );
-  w.ENTWURF.endCompare();
+  w.ADM.debug.endCompare();
   await sleep(20);
   ok(w.document.getElementById("diff-counts").hidden, "Vergleich beendet");
   // Oberfläche: Ansichten, Tastatur, Abschnitte, Fokus, Menüs, Hover-Karte
-  ok(app.classList.contains("vm-struktur") && $$("#viewbar .vb-b").length === 6, "Ansichts-Schalter mit 6 Ansichten, Struktur aktiv");
+  ok(app.classList.contains("vm-structure") && $$("#viewbar .vb-b").length === 6, "Ansichts-Schalter mit 6 Ansichten, Struktur aktiv");
   ok($$("#viewbar .vb-b").find((b) => /Änderungen/.test(b.textContent)).disabled, "„Änderungen“ ohne Vergleich gesperrt");
   key(w.document.body, "2", { altKey: true });
   await sleep(20);
-  ok(app.classList.contains("vm-terminologie"), "Alt+2 → Terminologie");
+  ok(app.classList.contains("vm-terminology"), "Alt+2 → Terminologie");
   $$("#viewbar .vb-b")[0].click();
   await sleep(20);
   pd(nodeOf("Feststellungsdatum"));
@@ -91,7 +91,7 @@ scenario(async ({ w, $, $$, app, key, nodeOf, pd, findIn, downloads }) => {
   ok(!!$("#sec-add") && !$("#sec-fhir"), "leere Abschnitte als „Hinzufügen“");
   $("#sec-allg .sec-t").click();
   await sleep(10);
-  ok($("#sec-allg").classList.contains("closed") && w.ENTWURF.ui.secClosed.includes("allg"), "Abschnitt einklappen und merken");
+  ok($("#sec-allg").classList.contains("closed") && w.ADM.debug.ui.secClosed.includes("allg"), "Abschnitt einklappen und merken");
   $("#sec-allg .sec-t").click();
   key(w.document.body, ".", { ctrlKey: true });
   await sleep(20);
@@ -102,7 +102,7 @@ scenario(async ({ w, $, $$, app, key, nodeOf, pd, findIn, downloads }) => {
   $$(".mb.dd-btn")[1].click();
   await sleep(10);
   ok(!$("#m-ansicht").hidden && $$(".menu-dd").length === 3, "Menüs Datei · Ansicht · Hilfe");
-  $$("#m-ansicht [data-act=props]")[0].click();
+  $$("#m-ansicht [data-cmd=props]")[0].click();
   await sleep(20);
   ok($("#props").hidden && !$("#props-open").hidden, "Eigenschaften ausblenden, Lasche zum Öffnen");
   $("#props-open").click();

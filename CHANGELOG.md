@@ -2,6 +2,37 @@
 
 Versionsnummern nach [SemVer](https://semver.org/lang/de/): bis 1.0 ist AD-Mod ein Entwurf; Formatänderungen werden hier und in [docs/AUSTAUSCHFORMAT.md](docs/AUSTAUSCHFORMAT.md) vermerkt. Die Version steht unter _Hilfe › Über AD-Mod_ und im Feld `werkzeug` jeder gespeicherten und exportierten Datei.
 
+## 0.18.0 – 2026-12-15
+
+**Vom Entwurf zum Produkt**
+
+- **Willkommensdialog** beim ersten Start: drei Schritte (aufbauen, prüfen, exportieren) und der Hinweis, dass die Daten im Browser bleiben; über _Hilfe › Willkommen und erste Schritte_ jederzeit erreichbar. Er ersetzt die frühere Hinweisleiste auf der Fläche. Wer schon einen gespeicherten Stand hat, sieht ihn nicht ungefragt.
+- **Über AD-Mod** mit Version und Formaten, Lizenz, Datenschutz und Markenhinweisen.
+- **Lizenz:** © 2026 PhilippTos, alle Rechte vorbehalten (`LICENSE`).
+- Keine „Entwurf“-Bezeichnungen mehr (Fenstertitel, Menü, Rückfragen); der Status „Entwurf“ (draft) aus ART-DECOR® bleibt.
+- Ordner `entwurf/` heißt jetzt `app/` (Startlink unverändert).
+- Entwicklerdoku: `docs/ARCHITEKTUR.md` (Module, Ladereihenfolge, Zustand, Befehle, Ablauf einer Änderung, Tests), `docs/DATENMODELL.md` (alle Felder, Ablage im Browser, Umwandlung älterer Stände); README überarbeitet.
+- Tests: 205 Modul-, 147 Oberflächenprüfungen (neu: Willkommen und Über AD-Mod).
+
+**Einheitliche Oberfläche**
+
+- **Eine Befehlsliste** (`app/ui/commands.js`) für Menü, Befehlspalette und Tastenhilfe: gleiche Bezeichnungen, Tastenkürzel und Häkchen überall; die Tastenhilfe listet alle Kürzel automatisch (vorher fehlte z. B. Alt+6).
+- **Dialoge** einheitlich: Schließen-Knopf im Kopf, Fokus auf dem ersten Bedienelement, danach zurück zum Auslöser; Kopf und Knöpfe bleiben beim Scrollen stehen.
+- **Fünf Knopfarten** (Standard, Hauptaktion, gefährlich, nur Symbol, Textlink) statt vieler Einzelformen; **SVG-Symbole** statt Unicode-Zeichen, Symbolknöpfe mit Beschriftung für Screenreader.
+- **Design-Tokens:** Farben, Schriftgrößen (6 statt 13), Eckenradien (6 statt 17), Ebenen und Übergänge zentral in `style.css`; feste Farben entfernt, damit der Dunkelmodus überall greift.
+- **Kontrast** nach WCAG 2.1 geprüft (Text 4,5:1, Bedienelemente 3:1, hell und dunkel): gedämpfter Text, Hauptknöpfe und Kennzeichen besser lesbar.
+- **Glossar** (`docs/GLOSSAR.md`) mit verbindlichen Begriffen; Oberflächentexte angeglichen (z. B. „Eintrag“ statt „Knoten“/„Objekt“, „einklappen“ statt „zuklappen“).
+- Typprüfung auch für die Oberfläche (`app/ui`).
+- Tests: 205 Modul-, 133 Oberflächenprüfungen (neu: Befehlsliste, Kontrast).
+
+**Aufgeräumter Code der Oberfläche** (keine Änderung an der Bedienung)
+
+- `app.js` (8 300 Zeilen) in Module unter `app/ui/` zerlegt (heute 25) – je Bereich eine Datei (Grundlagen, Bedienelemente, Modell, Zustand, Fläche, Bearbeiten, ValueSet-Editor, Referenzmodell, Eigenschaften, Dateien, Menü, Exporte, Befehlspalette …). Werkzeuggestützt mit Scope-Analyse, damit kein Verweis verloren geht.
+- Gemeinsames Objekt `ADM.app`, veränderlicher Zustand zentral in `ADM.app.state`; Startablauf gebündelt in `main.js`. Zugang für Tests und Fehlersuche heißt jetzt `ADM.debug` (statt `window.ENTWURF`).
+- Englische Bezeichner im Code: Funktionen und Variablen (z. B. `provenanceOf`, `baseline`), Ansichten (`structure`, `terminology`, `checks`, `changes`, `reference`, `provenance`), Herkunftsarten und CSS-Klassen (`prov-*`), Oberflächeneinstellungen (`viewMode`, `listWidth`, `propsWidth` …), Ergebnisse des Vergleichs (`added`, `changed`, `moved`, `removed`).
+- Gespeicherte Oberflächeneinstellungen älterer Versionen werden beim Laden umgewandelt. Die Austauschformate mit dem Import-Werkzeug bleiben unverändert (deutsche Schlüssel).
+- Tests: 151 Modul-, 120 Oberflächenprüfungen (neu: Umwandlung der Oberflächeneinstellungen).
+
 ## 0.15.0 – 2026-12-15
 
 **Datenmodell 2 und Wertangaben**

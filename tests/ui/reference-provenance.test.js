@@ -41,7 +41,7 @@ scenario(async ({ w, $, $$, app, key, nodeOf, pd, findIn, downloads }) => {
   ergBtn.click();
   await sleep(20);
   ok(findIn("Diagnose-Code").vs.includes.includes("2.16.840.1.113883.6.3"), "Codesystem ins ValueSet übernommen");
-  const exN = w.ADM.core.allNodes(w.ENTWURF.exportData().nodes).find((x) => x.nameOhneKardinalitaet.de === "Diagnose-Code");
+  const exN = w.ADM.core.allNodes(w.ADM.debug.exportData().nodes).find((x) => x.nameOhneKardinalitaet.de === "Diagnose-Code");
   ok(
     exN.properties.some((p) => p.name === "Obligation-1" && p.value === "befüllen: SHALL") &&
       exN.codesysteme.some((c) => c.codeSystem === "2.16.840.1.113883.6.3" && /ICD-10/.test(c.codeSystemName)),
@@ -89,7 +89,7 @@ scenario(async ({ w, $, $$, app, key, nodeOf, pd, findIn, downloads }) => {
     snapshot: { element: [e2("TestDoc.problem", { extension: [oe("SHALL:able-to-populate", "producer"), oe("SHALL:display", "consumer")] })] },
   };
   const fk = (name, j) => ({ name, text: async () => JSON.stringify(j) });
-  await w.ENTWURF_REF.loadRefFiles([
+  await w.ADM.debug.ref.loadRefFiles([
     fk("package.json", { name: "test.pkg", version: "0.1.0", fhirVersions: ["5.0.0"], date: "20260101120000", license: "CC0-1.0" }),
     fk("doc.json", sdDoc),
     fk("obl.json", sdObl),
@@ -104,9 +104,9 @@ scenario(async ({ w, $, $$, app, key, nodeOf, pd, findIn, downloads }) => {
     "Referenzbaum: Obligation- und Codesystem-Satellit",
   );
   ok(/CC0-1\.0/.test($(".ref-meta-box").textContent) && /1 Profile/.test($(".ref-meta-box").textContent), "Paketangaben unter „Referenz“");
-  ok(!!w.ENTWURF_REF.refByKey("TestDoc.header.author"), "Schlüssel unter den Kopfdaten weiter auflösbar");
-  const before2 = w.ADM.core.allNodes(w.ENTWURF.model().nodes).length;
-  w.ENTWURF_REF.adoptRef(w.ENTWURF_REF.refByKey("TestDoc.problem"), 0);
+  ok(!!w.ADM.debug.ref.refByKey("TestDoc.header.author"), "Schlüssel unter den Kopfdaten weiter auflösbar");
+  const before2 = w.ADM.core.allNodes(w.ADM.debug.model().nodes).length;
+  w.ADM.debug.ref.adoptRef(w.ADM.debug.ref.refByKey("TestDoc.problem"), 0);
   await sleep(30);
   const adopted = findIn("Problem");
   ok(
@@ -119,7 +119,7 @@ scenario(async ({ w, $, $$, app, key, nodeOf, pd, findIn, downloads }) => {
     "Übernehmen: Obligation → Konformanz R, Codesysteme, Herkunft",
     adopted && { obl: adopted.obl, conf: adopted.conf, cs: adopted.cs, props: adopted.props },
   );
-  w.ENTWURF_REF.adoptRef(w.ENTWURF_REF.refByKey("TestDoc.period"), 0);
+  w.ADM.debug.ref.adoptRef(w.ADM.debug.ref.refByKey("TestDoc.period"), 0);
   await sleep(30);
   const per = findIn("Period");
   ok(
@@ -127,59 +127,59 @@ scenario(async ({ w, $, $$, app, key, nodeOf, pd, findIn, downloads }) => {
     "Period wird zur Gruppe Beginn/Ende",
     per && per.type,
   );
-  ok(w.ADM.core.allNodes(w.ENTWURF.model().nodes).length === before2 + 4, "zwei Vorlagen übernommen (mit Unterelementen)");
+  ok(w.ADM.core.allNodes(w.ADM.debug.model().nodes).length === before2 + 4, "zwei Vorlagen übernommen (mit Unterelementen)");
   // Herkunft: gefüllt = 1:1, Rand = verändert, neutral = eigen
-  const hkOfName = (nm2) => w.ENTWURF.hkOf(findIn(nm2).id);
+  const hkOfName = (nm2) => w.ADM.debug.provenanceOf(findIn(nm2).id);
   ok(
-    hkOfName("Problem").art === "eu" &&
-      hkOfName("Problem").status === "gleich" &&
-      hkOfName("Dosierung").art === "baustein" &&
-      hkOfName("Dosierung").status === "gleich" &&
+    hkOfName("Problem").kind === "reference" &&
+      hkOfName("Problem").status === "same" &&
+      hkOfName("Dosierung").kind === "block" &&
+      hkOfName("Dosierung").status === "same" &&
       !hkOfName("Arzneimittel"),
     "Herkunft gemerkt: Referenzmodell, Baustein; eigenes Element ohne Herkunft",
   );
-  w.ENTWURF.setOpen(findIn("Medikation").id, true);
-  w.ENTWURF.setOpen(findIn("Dosierung").id, true);
-  w.ENTWURF.render();
+  w.ADM.debug.setOpen(findIn("Medikation").id, true);
+  w.ADM.debug.setOpen(findIn("Dosierung").id, true);
+  w.ADM.debug.render();
   await sleep(20);
   key(w.document.body, "6", { altKey: true });
   await sleep(30);
   ok(
-    app.classList.contains("vm-herkunft") && $$("#viewbar .hk-chip").length >= 3,
+    app.classList.contains("vm-provenance") && $$("#viewbar .prov-chip").length >= 3,
     "Alt+6 → Ansicht „Herkunft“ mit Zählern",
-    $$("#viewbar .hk-chip").map((c) => c.textContent),
+    $$("#viewbar .prov-chip").map((c) => c.textContent),
   );
   const dosN = () => nodeOf("Dosierung");
   ok(
-    dosN().classList.contains("hk-baustein") && dosN().classList.contains("hk-gleich") && /^B/.test(dosN().querySelector(".hkb").textContent),
+    dosN().classList.contains("prov-block") && dosN().classList.contains("prov-same") && /^B/.test(dosN().querySelector(".prov-badge").textContent),
     "Baustein 1:1: gefüllt mit Kürzel B",
   );
   const dos = findIn("Dosierung");
   dos.min = 1;
-  w.ENTWURF.render();
+  w.ADM.debug.render();
   await sleep(20);
   ok(
-    dosN().classList.contains("hk-veraendert") && /✎/.test(dosN().querySelector(".hkb").textContent) && hkOfName("Dosierung").felder.join() === "card",
+    dosN().classList.contains("prov-changed") && /✎/.test(dosN().querySelector(".prov-badge").textContent) && hkOfName("Dosierung").fields.join() === "card",
     "Kardinalität geändert → verändert (Rand, ✎)",
   );
   dos.name.de = "Dosierung (angepasst)";
-  w.ENTWURF.render();
+  w.ADM.debug.render();
   await sleep(20);
   dos.min = 0;
-  w.ENTWURF.render();
+  w.ADM.debug.render();
   await sleep(20);
   ok(
-    hkOfName("Dosierung (angepasst)").status === "gleich" &&
-      hkOfName("Dosierung (angepasst)").tf.join() === "name" &&
-      nodeOf("Dosierung (angepasst)").classList.contains("hk-txt"),
+    hkOfName("Dosierung (angepasst)").status === "same" &&
+      hkOfName("Dosierung (angepasst)").textFields.join() === "name" &&
+      nodeOf("Dosierung (angepasst)").classList.contains("prov-text"),
     "nur Text angepasst → bleibt 1:1 (mit Hinweis)",
   );
   const fz = findIn("Dosierung (angepasst)").children.find((x) => x.name.de === "Freitext");
   fz.dtype = "text";
-  w.ENTWURF.render();
+  w.ADM.debug.render();
   await sleep(20);
   ok(
-    nodeOf("Dosierung (angepasst)").classList.contains("hk-inh") && nodeOf("Dosierung (angepasst)").classList.contains("hk-gleich"),
+    nodeOf("Dosierung (angepasst)").classList.contains("prov-content") && nodeOf("Dosierung (angepasst)").classList.contains("prov-same"),
     "Unterelement verändert → Gruppe bleibt gefüllt, Punkt „Inhalt verändert“",
   );
   // Eigenschaften: zurücksetzen
@@ -191,13 +191,15 @@ scenario(async ({ w, $, $$, app, key, nodeOf, pd, findIn, downloads }) => {
   [...$$("#sec-herk button")].find((b) => /zurücksetzen/.test(b.textContent)).click();
   await sleep(20);
   ok(
-    findIn("Freitext").dtype === "string" && w.ENTWURF.hkOf(fz.id).status === "gleich" && !nodeOf("Dosierung (angepasst)").classList.contains("hk-inh"),
+    findIn("Freitext").dtype === "string" &&
+      w.ADM.debug.provenanceOf(fz.id).status === "same" &&
+      !nodeOf("Dosierung (angepasst)").classList.contains("prov-content"),
     "auf Quelle zurücksetzen → wieder 1:1",
   );
   // Hover-Karte
   findIn("Problem").conf = "M";
   findIn("Problem").min = 1;
-  w.ENTWURF.render();
+  w.ADM.debug.render();
   await sleep(20);
   nodeOf("Problem").dispatchEvent(new w.PointerEvent("pointerover", { bubbles: true, pointerType: "mouse" }));
   await sleep(600);
@@ -207,15 +209,18 @@ scenario(async ({ w, $, $$, app, key, nodeOf, pd, findIn, downloads }) => {
     w.document.querySelector(".hcard").textContent,
   );
   // Filter über die Zähler
-  const chipEu = $$("#viewbar .hk-chip").find((c) => /EU verändert/.test(c.textContent));
+  const chipEu = $$("#viewbar .prov-chip").find((c) => /EU verändert/.test(c.textContent));
   chipEu.click();
   await sleep(20);
-  ok(!nodeOf("Problem").classList.contains("hk-dim") && nodeOf("Arzneimittel").classList.contains("hk-dim"), "Zähler anklicken hebt nur diese Gruppe hervor");
-  $$("#viewbar .hk-chip")
+  ok(
+    !nodeOf("Problem").classList.contains("prov-dim") && nodeOf("Arzneimittel").classList.contains("prov-dim"),
+    "Zähler anklicken hebt nur diese Gruppe hervor",
+  );
+  $$("#viewbar .prov-chip")
     .find((c) => c.getAttribute("aria-pressed") === "true")
     .click();
   await sleep(10);
   key(w.document.body, "1", { altKey: true });
   await sleep(20);
-  ok(!nodeOf("Problem").classList.contains("hk") && !nodeOf("Problem").querySelector(".hkb"), "außerhalb der Ansicht „Herkunft“ keine Färbung");
+  ok(!nodeOf("Problem").classList.contains("prov") && !nodeOf("Problem").querySelector(".prov-badge"), "außerhalb der Ansicht „Herkunft“ keine Färbung");
 });

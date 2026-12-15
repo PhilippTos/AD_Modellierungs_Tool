@@ -175,8 +175,15 @@ interface Adm {
   docExport: any;
   decorExport: any;
   store: any;
+  /** Oberfläche (app/ui): Funktionen der Module und gemeinsamer Zustand */
+  app: { state: Record<string, any>; [name: string]: any };
+  /** Zugang für Tests und Fehlersuche */
+  debug?: Record<string, any>;
 }
 
 interface Window {
   ADM: Adm;
 }
+
+/** gemeinsames Objekt aller Module (klassische Skripte) */
+declare var ADM: Adm;

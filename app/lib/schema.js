@@ -13,7 +13,7 @@
   const C = ADM.core;
 
   // Werkzeug- und Formatversionen
-  const VERSION = "0.15.0";
+  const VERSION = "0.18.0";
   const MODEL_FORMAT = "ad-mod-model-2"; // Modelldatei (.admod.json) und gespeicherter Stand
   const KNOWN_MODEL = ["ad-mod-1", "ad-mod-model-2"];
   const BLOCKS_FORMAT = "ad-mod-blocks-1"; // eigene Bausteine (früher ad-mod-bausteine-1)
@@ -329,17 +329,17 @@
     function walk(arr, path, depth) {
       const out = [];
       arr.forEach((raw, i) => {
-        const here = path.concat(`Knoten ${i + 1}`);
+        const here = path.concat(`Eintrag ${i + 1}`);
         if (!isObj(raw)) {
-          r.err(label(here), `${typeOf(raw)} statt Knoten-Objekt`);
+          r.err(label(here), `${typeOf(raw)} statt Eintrag (JSON-Objekt)`);
           return;
         }
         if (++ctx.n > MAX_NODES) {
-          if (ctx.n === MAX_NODES + 1) r.err(label(path), `mehr als ${MAX_NODES} Knoten – zu groß für das Werkzeug`);
+          if (ctx.n === MAX_NODES + 1) r.err(label(path), `mehr als ${MAX_NODES} Einträge – zu groß für das Werkzeug`);
           return;
         }
         const name = bi(raw.name, label(here), "Name", r);
-        const where = label(path.concat(name.de.trim() ? `„${name.de.trim().slice(0, 60)}“` : `Knoten ${i + 1}`));
+        const where = label(path.concat(name.de.trim() ? `„${name.de.trim().slice(0, 60)}“` : `Eintrag ${i + 1}`));
         const isGroup = raw.type === "group" || (raw.type == null && Array.isArray(raw.children));
         if (raw.type != null && raw.type !== "group" && raw.type !== "item")
           r.fix(where, `Art „${String(raw.type)}“ unbekannt – als ${isGroup ? "Gruppe" : "Element"} übernommen`);
@@ -398,7 +398,7 @@
           } else if (depth >= MAX_DEPTH && (raw.children || []).length) {
             r.err(where, `mehr als ${MAX_DEPTH} Ebenen verschachtelt`);
             n.children = [];
-          } else n.children = walk(raw.children || [], path.concat(name.de.trim() || `Knoten ${i + 1}`), depth + 1);
+          } else n.children = walk(raw.children || [], path.concat(name.de.trim() || `Eintrag ${i + 1}`), depth + 1);
         } else if (Array.isArray(raw.children) && raw.children.length) r.err(where, "Element (kein Gruppe) mit Unterelementen");
         out.push(n);
       });
@@ -413,7 +413,7 @@
   }
 
   // Ausgangsstand aus ART-DECOR® (in Modelldateien und gespeicherten Ständen)
-  function basis(b, r) {
+  function baseline(b, r) {
     if (b == null) return null;
     if (!isObj(b)) {
       r.fix("Ausgangsstand", `${typeOf(b)} statt Objekt – verworfen (Änderungsansicht entfällt)`);
@@ -483,7 +483,7 @@
       target: target(m, r),
       nodes: res.nodes,
     };
-    const b = isObj(data.model) ? basis(data.basis, r) : null;
+    const b = isObj(data.model) ? baseline(data.basis, r) : null;
     const tool = isObj(data.tool) ? data.tool : isObj(data.werkzeug) ? data.werkzeug : null;
     return done(r, { model: out, basis: b, tool, openIds: res.openIds, migratedFrom: from === MODEL_FORMAT ? null : from });
   }
