@@ -2,6 +2,18 @@
 
 Versionsnummern nach [SemVer](https://semver.org/lang/de/): bis 1.0 ist AD-Mod ein Entwurf; Formatänderungen werden hier und in [docs/AUSTAUSCHFORMAT.md](docs/AUSTAUSCHFORMAT.md) vermerkt. Die Version steht unter _Hilfe › Über AD-Mod_ und im Feld `werkzeug` jeder gespeicherten und exportierten Datei.
 
+## 0.22.0 – 2026-12-16
+
+**Mappings zu anderen Systemen – xBDT**
+
+- Neue Angabe **Mapping (xBDT)** neben ValueSet, FHIR & Co.: in der Leiste (Gruppe „Mappings“), im Schnellmenü, als Punkt auf der Fläche und in der Hover-Karte; in den Eigenschaften Feldkennung(en) und Kommentar.
+- **Mapping-Katalog laden** (Datei-Menü, Format `ad-mod-catalog-1`): Auswahlliste der Feldkennungen, **Vorschläge aus dem Namen** des Elements (auch über Synonyme wie Nachname → Name und Bezeichnungen einzelner Satzarten), Angaben zur Kennung (Typ, Länge, Satzarten mit Muss/Kann).
+- **Prüfung:** unbekannte Feldkennung, Datentyp passt nicht (z. B. Datum ↔ Text), Höchstlänge über der Grenze des Katalogs; ohne Katalog Format der Feldkennung.
+- **Mapping-Abdeckung** (Prüfung-Menü): Anteil der Elemente mit xBDT-Mapping, Liste der fehlenden mit Vorschlag.
+- Export als Eigenschaften `xBDT-Mapping-1` / `xBDT-Mapping-Kommentar-1` – in ART-DECOR®, im Export für ART-DECOR®, in der Dokumentation und im FHIR Logical Model (`mapping`); keine Änderung an Datenmodell und Austauschformaten.
+- Kataloge sind nicht Teil des Repos (Urheberrecht der Herausgeber); die Freigabe legt lokal erzeugte Kataloge im Ordner `Kataloge` auf dem Laufwerk ab.
+- Tests: 271 Modul-, 186 Oberflächenprüfungen (neu: Kataloge, Mappings).
+
 ## 0.20.0 – 2026-12-15
 
 **Wertangaben nach den FHIR-Datentypen** ([build.fhir.org/datatypes.html](https://build.fhir.org/datatypes.html))

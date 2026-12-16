@@ -215,8 +215,16 @@
       ],
     },
     {
-      cap: "FHIR",
-      items: [{ label: "FHIR-Mapping", icon: () => tdot("fhir", true), term: "fhir", tip: "FHIR-Mapping – auf ein Element oder eine Gruppe ziehen" }],
+      cap: "Mappings",
+      items: [
+        { label: "FHIR-Mapping", icon: () => tdot("fhir", true), term: "fhir", tip: "FHIR-Mapping – auf ein Element oder eine Gruppe ziehen" },
+        {
+          label: "xBDT",
+          icon: () => tdot("map", true),
+          term: "map",
+          tip: "Mapping zu xBDT (Feldkennung) – auf ein Element oder eine Gruppe ziehen; mit geladenem Katalog Vorschläge und Prüfung",
+        },
+      ],
     },
     {
       cap: "Vorgaben",

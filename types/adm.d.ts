@@ -193,6 +193,8 @@ interface Adm {
   docExport: any;
   decorExport: any;
   store: any;
+  /** Mapping-Kataloge anderer Systeme (lib/catalog.js) */
+  catalog: any;
   /** Oberfläche (app/ui): Funktionen der Module und gemeinsamer Zustand */
   app: { state: Record<string, any>; [name: string]: any };
   /** Zugang für Tests und Fehlersuche */

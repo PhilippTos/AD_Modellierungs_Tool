@@ -2,6 +2,7 @@
    Baum auf der Fläche, Zoom, Schnellmenü. */
 (function (app) {
   "use strict";
+  const C = ADM.core;
   const { DT, QUICK_DT, CARD_PRESETS } = ADM.core;
   const state = app.state;
   const {
@@ -714,6 +715,7 @@
     group("Vorgaben", "terminology reference");
     row(tdot("obl", true), "Obligation: wer muss befüllen, anzeigen, verarbeiten");
     row(tdot("cs", true), "vorgesehene Codesysteme");
+    row(tdot("map", true), "Mapping zu einem anderen System (xBDT)");
     row(el("span", "lg-dim", "Name"), "blass: Element ohne Terminologie");
     group("Prüfung", ALL);
     row(st("iss err"), "rechts oben: rot Fehler · gelb Warnung");
@@ -835,11 +837,24 @@
         qc([makeShape({ small: true }), "Element"], false, () => app.addChild(n, "item")),
         qc([makeShape({ group: true, small: true }), "Gruppe"], false, () => app.addChild(n, "group")),
       ]);
-    const kinds = n.type === "group" ? ["ta", "fhir", "obl"] : ["vs", "fv", "ta", "fhir", "obl", "cs"];
+    const kinds = n.type === "group" ? ["ta", "fhir", "map", "obl"] : ["vs", "fv", "ta", "fhir", "map", "obl", "cs"];
     chips(
       "Terminologie, FHIR & Vorgaben",
       kinds.map((k) => {
-        const has = k === "vs" ? !!n.vs : k === "fv" ? !!n.fixed : k === "ta" ? n.ta.length > 0 : k === "obl" ? !!n.obl : k === "cs" ? !!n.cs : n.fhir != null;
+        const has =
+          k === "vs"
+            ? !!n.vs
+            : k === "fv"
+              ? !!n.fixed
+              : k === "ta"
+                ? n.ta.length > 0
+                : k === "obl"
+                  ? !!n.obl
+                  : k === "cs"
+                    ? !!n.cs
+                    : k === "map"
+                      ? C.mapGet(n, "xBDT") !== null
+                      : n.fhir != null;
         const lbl = TERM[k].label.replace("Terminologie-", "");
         return qc(
           [tdot(k), (has && k !== "ta" ? "✓ " : "+ ") + lbl],

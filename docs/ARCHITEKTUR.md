@@ -27,6 +27,7 @@ app/style.css   Gestaltung über Tokens (Farben je Modus, Skalen für Schrift, R
 | `doc-export.js`   | Dokumentation als HTML-Seite                                                                                     |
 | `decor-export.js` | Ausschnitt einer ART-DECOR®-Projektdatei (DECOR-XML)                                                             |
 | `store.js`        | Ablage in IndexedDB (aktueller Stand, Versionen, Sicherungen)                                                    |
+| `catalog.js`      | Mapping-Kataloge anderer Systeme (z. B. xBDT): prüfen, suchen, Vorschläge, Mappings prüfen                       |
 
 ## Oberfläche (`app/ui`)
 
@@ -46,6 +47,7 @@ Die Module laden in dieser Reihenfolge (siehe `app/index.html`):
 | 10  | `valueset-editor.js` | ValueSet-Editor                                                                               |
 | 11  | `block-bar.js`       | Ziehen und Ablegen, Bausteinleiste, eigene Bausteine                                          |
 | 12  | `reference.js`       | Referenzmodell laden, übernehmen, abgleichen                                                  |
+| 12a | `mappings.js`        | Mappings zu anderen Systemen: Kataloge, Prüfung, Mapping-Abdeckung                            |
 | 13  | `list.js`            | Liste links, Seitenleisten                                                                    |
 | 14  | `keyboard.js`        | Tastaturbedienung der Fläche                                                                  |
 | 15  | `properties.js`      | Eigenschaften des ausgewählten Eintrags                                                       |

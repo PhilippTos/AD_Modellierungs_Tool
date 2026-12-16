@@ -57,6 +57,7 @@ window.ADM.app = { state: {} };
     },
     obl: { label: "Obligation", icon: svg('<path d="M12 3 5 6v5c0 4.4 3 8.3 7 9.5 4-1.2 7-5.1 7-9.5V6z"/><path d="m9 12 2 2 4-4"/>') },
     cs: { label: "Codesysteme", icon: svg('<path d="M5 4h4v16H5zM10 4h4v16h-4z"/><path d="m15.5 4.6 3.6-.9 3 15.6-3.6.8z"/>') },
+    map: { label: "Mapping (xBDT)", icon: svg('<path d="M4 8h12M12 4l4 4-4 4"/><path d="M20 16H8M12 12l-4 4 4 4"/>') },
     fhir: {
       label: "FHIR-Mapping",
       icon: svg('<path d="M12 2.5c.8 3.6 5.5 5.6 5.5 11a5.5 5.5 0 0 1-11 0c0-2.6 1.4-4 1.8-6.4 1.6 1 2.6 2.6 2.7 4.4 1-1.8 1.4-5.3 1-9z"/>', true),

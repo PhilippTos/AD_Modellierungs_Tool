@@ -88,6 +88,7 @@
     { id: "load", group: "Datei", label: "Modelldatei laden …", run: () => $("#load-btn").click() },
     { id: "save", group: "Datei", label: "Modell als Datei speichern", run: () => $("#save-btn").click() },
     { id: "load-ad", group: "Datei", label: "Datensatz aus ART-DECOR® laden …", kw: "import werkzeug", run: () => $("#load-file").click() },
+    { id: "catalog-load", group: "Datei", label: "Mapping-Katalog laden …", kw: "xbdt katalog feldkennungen mapping", run: () => app.pickCatalogFile() },
     { id: "ref-load", group: "Datei", label: "Referenzmodell laden (FHIR-Paket) …", kw: "eu ehds logical model vorlage package", run: () => refFile.click() },
     { id: "version-save", group: "Datei", label: "Version speichern …", kw: "sichern stand", run: () => saveVersion() },
     { id: "versions", group: "Datei", label: "Versionen und Sicherungen …", kw: "wiederherstellen vergleichen backup", run: () => openVersions() },
@@ -241,6 +242,7 @@
         render();
       },
     },
+    { id: "map-coverage", group: "Prüfung", label: "Mapping-Abdeckung (xBDT) …", kw: "xbdt mapping abdeckung fehlend", run: () => app.openCoverage("xBDT") },
     { id: "end-compare", group: "Prüfung", label: "Vergleich mit Version beenden", when: () => !!state.compare, run: () => endCompare() },
     {
       id: "fix-card-names",

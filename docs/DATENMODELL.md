@@ -92,6 +92,47 @@ Eine **Slice-Gruppe** steht für ein wiederholbares Element (z. B. einen Identif
 
 `kind`: `reference` (aus einem Referenzmodell übernommen) oder `block` (als Baustein eingefügt). `snapshot`/`textSnapshot` halten die fachlichen bzw. Text-Felder beim Übernehmen fest; daraus zeigt die Ansicht „Herkunft“, ob ein Eintrag 1:1 übernommen oder verändert ist. Einträge aus einem geladenen ART-DECOR®-Datensatz brauchen keine `provenance` – sie werden mit `basis` verglichen.
 
+## Mappings zu anderen Systemen
+
+Mappings z. B. zu xBDT stehen wie die Zuordnungen zu Referenzmodellen in `props`: `xBDT-Mapping-1` (eine oder mehrere Feldkennungen, mit Komma getrennt) und optional `xBDT-Mapping-Kommentar-1`. Das Datenmodell braucht dafür kein eigenes Feld; Hilfen in `app/lib/core.js` (`mapGet`, `mapSet`, `mappingsOf`, `MAP_SYSTEMS`).
+
+### Mapping-Kataloge (`ad-mod-catalog-1`)
+
+Für Vorschläge und Prüfung lädt AD-Mod einen Katalog des Zielsystems (_Datei › Mapping-Katalog laden_); er liegt in der Browser-Datenbank (`kv` → `catalogs`). Kataloge stammen meist aus urheberrechtlich geschützten Beschreibungen und gehören deshalb nicht ins Repo.
+
+```json
+{
+  "format": "ad-mod-catalog-1",
+  "system": "xBDT",
+  "propertyPrefix": "xBDT",
+  "version": "2.9-25/03",
+  "source": { "title": "…", "edition": "…", "publisher": "…", "copyright": "…", "sha256": "…" },
+  "entries": [
+    {
+      "code": "6200",
+      "display": "Diagnosendatum",
+      "alternativeNames": ["Datum"],
+      "type": "d",
+      "typeText": "Datum",
+      "length": "8",
+      "uses": [
+        {
+          "satzart": "0085 / „term“ Terminkalender",
+          "satzartCodes": ["0085"],
+          "occurrence": "n",
+          "obligation": "M",
+          "name": "Datum",
+          "type": "d",
+          "length": "8"
+        }
+      ]
+    }
+  ]
+}
+```
+
+`propertyPrefix` bestimmt den Eigenschaftsnamen (`<propertyPrefix>-Mapping-1`); ein Katalog mit neuem Kürzel macht das System als Mapping-Ziel verfügbar. `uses` beschreibt die Verwendung je Satzart (bzw. Kontext) – Bezeichnung, Typ und Länge können dort abweichen. Prüfung und Vorschläge: `app/lib/catalog.js`.
+
 ## Oberflächenzustand (nicht Teil des Modells)
 
 Ansicht, Zoom, Spaltenbreiten, offene Abschnitte und **aufgeklappte Gruppen** (`openGroups`) gehören zum Oberflächenzustand (`ADM.app.state` bzw. `ui` in `app/ui/state.js`) und werden getrennt vom Modell gespeichert. Schlüssel: `viewMode`, `listWidth`, `propsWidth`, `provFilter` usw. Ältere Schlüssel (bis 0.15: `vm`, `lw`, `pw` …) werden beim Laden umgewandelt.
@@ -106,7 +147,7 @@ Ansicht, Zoom, Spaltenbreiten, offene Abschnitte und **aufgeklappte Gruppen** (`
 |                    | `ad-mod-blocks`         | eigene Bausteine                                                             |
 |                    | `ad-mod-ref`            | Referenzmodell (wird in die Datenbank verschoben)                            |
 |                    | `ad-mod-welcome-seen`   | Willkommensdialog gesehen                                                    |
-| IndexedDB `ad-mod` | `kv`                    | aktueller Stand, Referenzmodell                                              |
+| IndexedDB `ad-mod` | `kv`                    | aktueller Stand, Referenzmodell, Mapping-Kataloge                            |
 |                    | `versions`              | gespeicherte Versionen mit Inhalt                                            |
 |                    | `backups`               | automatische Sicherungen                                                     |
 

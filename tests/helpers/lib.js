@@ -6,7 +6,7 @@ const fs = require("fs"),
 const LIB = path.join(__dirname, "..", "..", "app", "lib");
 const ctx = vm.createContext({ console, Response, Blob, TextDecoder, DecompressionStream, structuredClone });
 ctx.globalThis = ctx;
-for (const f of ["core.js", "schema.js", "diff.js", "outline.js", "fhir-ref.js", "fhir-export.js", "doc-export.js", "decor-export.js"])
+for (const f of ["core.js", "schema.js", "diff.js", "outline.js", "fhir-ref.js", "fhir-export.js", "doc-export.js", "decor-export.js", "catalog.js"])
   vm.runInContext(fs.readFileSync(path.join(LIB, f), "utf8"), ctx, { filename: path.join(LIB, f) });
 const { core: C, schema: S, diff: D, outline: O, fhirRef: R, fhirExport: X, docExport: DOC } = ctx.ADM;
 
@@ -122,4 +122,4 @@ const wellFormed = (xml) => {
   return st.length ? "offen: " + st.join(",") : "";
 };
 
-module.exports = { ADM: ctx.ADM, C, S, D, O, R, X, DOC, XD: ctx.ADM.decorExport, ok, node, sample, clone, nameOfIn, wellFormed };
+module.exports = { ADM: ctx.ADM, C, S, D, O, R, X, DOC, XD: ctx.ADM.decorExport, K: ctx.ADM.catalog, ok, node, sample, clone, nameOfIn, wellFormed };

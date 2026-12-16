@@ -37,6 +37,9 @@
       n.ta.forEach((t) => out.push(`<div><b>Assoziation</b>: ${esc(t.code)} ${esc(t.display)} (${esc(C.csName(t.system))})</div>`));
       if (!C.constraintsEmpty(n.constraints)) out.push(`<div><b>Wertangaben</b>: ${esc(C.constraintText(n.constraints))}</div>`);
       if ((n.cs || []).length) out.push(`<div><b>Codesysteme</b>: ${n.cs.map((x) => esc(C.csName(x))).join(", ")}</div>`);
+      C.mappingsOf(n)
+        .filter((m) => m.value)
+        .forEach((m) => out.push(`<div><b>${esc(C.MAP_SYSTEMS[m.sys].label)}</b>: ${esc(m.value)}${m.comment ? ` – ${esc(m.comment)}` : ""}</div>`));
       if (!C.oblEmpty(n.obl)) out.push(`<div><b>Obligation</b>: ${esc(C.oblText(n.obl))}${n.obl.src ? ` (${esc(n.obl.src)})` : ""}</div>`);
       return out.join("");
     }

@@ -87,6 +87,7 @@
   --prov-inherited: #0ca678;
   --prov-block: #ae3ec9;
   --teal: #0ca678;
+  --map: #0b7285;
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
@@ -144,6 +145,7 @@
   --prov-inherited: #38d9a9;
   --prov-block: #da77f2;
   --teal: #38d9a9;
+  --map: #3bc9db;
 }
 * {
   box-sizing: border-box;
@@ -3729,4 +3731,61 @@ dialog.info-dlg {
 }
 .slc-name input {
   flex: 1;
+}
+
+/* ---------- Mappings zu anderen Systemen (xBDT) ---------- */
+.tdot.map {
+  background: var(--map);
+}
+.map-info {
+  border-left: 3px solid var(--map);
+  padding: 4px 8px;
+  margin: 0 0 8px;
+  font-size: var(--fs-sm);
+  background: var(--panel2);
+  border-radius: var(--r-xs);
+}
+.map-info.miss {
+  border-left-color: var(--warn);
+}
+.map-sug {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.cov-bar {
+  height: 8px;
+  border-radius: var(--r-pill);
+  background: var(--line);
+  overflow: hidden;
+  margin: 4px 0 12px;
+}
+.cov-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--map);
+}
+.cov-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 12px;
+}
+.cov-list li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: baseline;
+  padding: 3px 0;
+  border-bottom: 1px solid var(--line);
+}
+.cov-path,
+.cov-sug {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+.cov-code {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: var(--fs-sm);
 }

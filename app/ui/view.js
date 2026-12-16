@@ -92,6 +92,7 @@
           else if (n.fixed && CODED.has(n.dtype) && !csValid(n.fixed.system)) add("warn", "Fester Wert: Codesystem ist keine gültige OID oder URL");
           if (n.fixed && n.dtype && !CODED.has(n.dtype) && !n.fixed.value) add("err", "Fester Wert ist leer");
           C.constraintIssues(n).forEach((x) => add(x.sev, "Wertangaben: " + x.text));
+          app.mappingIssues(n).forEach((x) => add(x.sev, "Mapping: " + x.text));
         }
         n.ta.forEach((t, i) => {
           if (!t.code || !t.system) add("warn", `Terminologie-Assoziation ${i + 1}: Code und Codesystem angeben`);

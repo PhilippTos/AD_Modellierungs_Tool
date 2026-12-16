@@ -23,6 +23,7 @@ AD-Mod läuft vollständig im Browser, ohne Installation und ohne Server. Gespei
 - **Bausteine ▾:** allgemeine Bausteine zum Ziehen oder Anklicken – Codierung (Code + Bezeichnung), Diagnose-Codierung und Klinisch relevanter Zeitraum nach MIO-Muster, Menge mit Einheit, Messwert, Dosierung, Körperstelle, Person, Organisation, Kontaktdaten, Identifikator u. a.
 - **Eigene Bausteine:** Element oder Gruppe anklicken › **★ Als Baustein speichern**; über _Eigene exportieren / Importieren_ mit Kollegen austauschen.
 - **Auswahl** (Raute): Gruppe, aus der eine oder mehrere Optionen gewählt werden – in ART-DECOR® „…-Auswahl“.
+- **Mappings zu anderen Systemen** (xBDT): Feldkennung(en) je Element, mit geladenem Katalog Vorschläge aus dem Namen, Angaben zur Kennung (Typ, Länge, Satzarten) und Prüfung; Übersicht „Mapping-Abdeckung“. Export als Eigenschaft `xBDT-Mapping-1`. Kataloge sind nicht Teil des Repos (Urheberrecht); `tools/freigeben.py` legt lokale Kataloge aus `_lokal/kataloge` im Ordner `Kataloge` auf dem Laufwerk ab.
 - **Slices**: wiederholbares Element (z. B. Identifikator) in benannte Teile zerlegen – Diskriminator, Regel und je Slice Name und Unterscheidungswert; im FHIR Logical Model als Slicing, in ART-DECOR® als Eigenschaften `FHIR-Slicing-1` / `FHIR-Slice-1`.
 - **Bedingung** bei Konformanz C: Regeln „wenn … dann …, sonst …“; der Satz wird an die Beschreibung angehängt.
 - **Mehrfachauswahl** (Strg/Umschalt + Klick), gemeinsam ändern, **Strg+C/X/V** – auch zwischen Modellen; eingerückter Text wird zur Struktur. **Strg+K** öffnet die Befehlspalette.

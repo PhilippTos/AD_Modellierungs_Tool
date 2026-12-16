@@ -153,7 +153,10 @@ def main():
         html_sha = sha256(os.path.join(pkg, "AD-Mod.html"))
 
         files = sorted(n for n in os.listdir(pkg) if n != "AD-Mod.html") + ["AD-Mod.html"]  # die Anwendung zuletzt
-        print("  Dateien: " + ", ".join(files) + ", Änderungen.md, VERSION.txt; Archiv\\AD-Mod-%s.zip" % ver)
+        # Mapping-Kataloge (urheberrechtlich geschützt, daher nicht im Repo): nur lokal in _lokal/kataloge, auf dem Laufwerk unter „Kataloge“
+        kat_dir = os.path.join(ROOT, "_lokal", "kataloge")
+        kats = sorted(n for n in os.listdir(kat_dir) if n.endswith(".catalog.json")) if os.path.isdir(kat_dir) else []
+        print("  Dateien: " + ", ".join(files) + ", Änderungen.md, VERSION.txt; Archiv\\AD-Mod-%s.zip" % ver + ("; Kataloge\\" + ", ".join(kats) if kats else ""))
         if a.probe:
             print("\nProbe beendet – alles bereit, nichts geschrieben.")
             return
@@ -164,6 +167,10 @@ def main():
         put(os.path.join(src, "CHANGELOG.md"), os.path.join(target, "Änderungen.md"))
         for n in files:
             put(os.path.join(pkg, n), os.path.join(target, n))
+        if kats:
+            os.makedirs(os.path.join(target, "Kataloge"), exist_ok=True)
+            for n in kats:
+                put(os.path.join(kat_dir, n), os.path.join(target, "Kataloge", n))
         now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
         info = os.path.join(work, "VERSION.txt")
         # mit BOM, damit auch PowerShell 5.1 und ältere Programme Umlaute und Gedankenstriche richtig anzeigen
@@ -171,7 +178,8 @@ def main():
             f.write("AD-Mod – freigegebene Version\n\nVersion: %s\nFreigegeben: %s\nVon: %s\nCommit: %s (Tag %s)\n"
                     "SHA-256 AD-Mod.html: %s\nRelease: %s/releases/tag/%s\n\n"
                     "Diese Dateien werden nur über tools/freigeben.py ersetzt – bitte nicht von Hand ändern.\n"
-                    "Frühere Versionen: Ordner Archiv.\n" % (ver, now, getpass.getuser(), local, tag, html_sha, REPO_URL, tag))
+                    "Frühere Versionen: Ordner Archiv.\n"
+                    "Mapping-Kataloge (z. B. xBDT): Ordner Kataloge – in AD-Mod über Datei › Mapping-Katalog laden einlesen.\n" % (ver, now, getpass.getuser(), local, tag, html_sha, REPO_URL, tag))
         put(info, os.path.join(target, "VERSION.txt"))
         with io.open(os.path.join(target, "Freigaben.log"), "a", encoding="utf-8", newline="\r\n") as f:
             f.write("%s  %s  %s  %s  %s\n" % (now, ver, getpass.getuser(), local[:7], html_sha[:12]))

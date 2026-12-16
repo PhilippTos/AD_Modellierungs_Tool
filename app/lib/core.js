@@ -280,6 +280,39 @@
     return oblEmpty(o) ? null : o;
   }
 
+  // ---------- Mappings zu anderen Systemen (z. B. xBDT): als Eigenschaft „<Kürzel>-Mapping-1“ (wie die EHDS-Mappings) ----------
+  const MAP_SYSTEMS = { xBDT: { label: "xBDT", code: "Feldkennung", codeRe: /^\d{4}$/, example: "3101" } };
+  const mapPropName = (sys) => sys + "-Mapping-1",
+    mapCommentName = (sys) => sys + "-Mapping-Kommentar-1";
+  /** Wert des Mappings („3101, 3102“), "" = angelegt, aber leer; null = kein Mapping */
+  function mapGet(n, sys) {
+    const p = (n.props || []).find((x) => x.name === mapPropName(sys));
+    return p ? String(p.value || "") : null;
+  }
+  /** Mapping setzen (null entfernt Mapping und Kommentar) */
+  function mapSet(n, sys, value, comment) {
+    const keep = (n.props || []).filter((x) => x.name !== mapPropName(sys) && (value !== null || x.name !== mapCommentName(sys)));
+    if (value !== null) {
+      const i = (n.props || []).findIndex((x) => x.name === mapPropName(sys));
+      const p = { name: mapPropName(sys), value: String(value) };
+      if (i >= 0 && i <= keep.length) keep.splice(i, 0, p);
+      else keep.push(p);
+      if (comment !== undefined) {
+        const j = keep.findIndex((x) => x.name === mapCommentName(sys));
+        if (j >= 0) keep.splice(j, 1);
+        if (comment) keep.push({ name: mapCommentName(sys), value: comment });
+      }
+    }
+    n.props = keep;
+  }
+  const mapComment = (n, sys) => ((n.props || []).find((x) => x.name === mapCommentName(sys)) || {}).value || "";
+  /** Mappings eines Eintrags zu den bekannten Systemen: [{ sys, value, comment }] */
+  const mappingsOf = (n) =>
+    Object.keys(MAP_SYSTEMS)
+      .map((sys) => ({ sys, value: mapGet(n, sys), comment: mapComment(n, sys) }))
+      .filter((m) => m.value !== null);
+  const isMapProp = (name) => Object.keys(MAP_SYSTEMS).some((s) => name === mapPropName(s) || name === mapCommentName(s));
+
   // ---------- Slicing (FHIR): eine Slice-Gruppe zerlegt ein wiederholbares Element in benannte Slices ----------
   // Gruppe: slicing { discriminator, path, rules }; jedes Unterelement: slice { name, value } (Unterscheidungswert am Diskriminator-Pfad)
   const SLICE_DISCRIMINATORS = {
@@ -575,6 +608,14 @@
     oblPropName,
     oblFromProp,
     OBL_PROP_RE,
+    MAP_SYSTEMS,
+    mapPropName,
+    mapCommentName,
+    mapGet,
+    mapSet,
+    mapComment,
+    mappingsOf,
+    isMapProp,
     SLICE_DISCRIMINATORS,
     SLICE_RULES,
     SLICE_RULE_SHORT,

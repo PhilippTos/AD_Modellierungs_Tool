@@ -637,6 +637,7 @@
       ["feste Werte", all.filter((n) => n.fixed).length],
       ["Assoziationen", all.reduce((k, n) => k + n.ta.length, 0)],
       ["FHIR-Mappings", all.filter((n) => n.fhir).length],
+      ["xBDT-Mappings", all.filter((n) => (C.mapGet(n, "xBDT") || "").trim()).length],
     ].forEach(([l, v]) => {
       const d = el("div");
       d.append(el("b", null, String(v)), l);
@@ -732,6 +733,72 @@
         ),
       );
     return box;
+  }
+  // Mapping zu einem anderen System (z. B. xBDT): Code(s), Angaben aus dem Katalog, Vorschläge, Kommentar
+  function mappingSection(n, sys) {
+    const K = ADM.catalog,
+      def = C.MAP_SYSTEMS[sys],
+      cat = app.catalogOf(sys),
+      val = C.mapGet(n, sys) || "";
+    const sec = section("map", "Mappings");
+    const b = tbox("map", `${def.label}-Mapping`, () => change(() => C.mapSet(n, sys, null)));
+    const inp = liveInput(
+      val,
+      (v) => C.mapSet(n, sys, v),
+      Object.assign({ placeholder: `${def.code}, z. B. ${def.example || "…"}`, autocomplete: "off" }, cat ? { list: "dl-map-" + sys } : {}),
+      "map-" + sys,
+    );
+    if (cat) {
+      // Vorschlagsliste: Suche über Code und Bezeichnung (Browser-Liste, gefiltert beim Tippen)
+      const dl = el("datalist");
+      dl.id = "dl-map-" + sys;
+      cat.entries.forEach((e) => dl.append(new Option(K.entryText(e), e.code)));
+      b.append(dl);
+    }
+    b.append(field(def.code + (K.codesOf(val).length > 1 ? "en" : "") + " (mehrere mit Komma)", inp));
+    // Angaben zu den eingetragenen Codes
+    if (cat) {
+      const m = K.index(cat);
+      K.codesOf(val).forEach((code) => {
+        const e = m.get(code),
+          box = el("div", "map-info" + (e ? "" : " miss"));
+        if (!e) box.append(el("b", null, code), el("span", null, ` – nicht im Katalog ${cat.system} ${cat.version}`));
+        else {
+          box.append(el("b", null, K.entryText(e)));
+          const sa = [...new Set(e.uses.map((u) => (u.codes.length ? u.codes.join("/") : u.satzart) + (u.obligation ? " " + u.obligation : "")))];
+          if (sa.length) box.append(el("div", "note", "Satzarten: " + sa.slice(0, 8).join(" · ") + (sa.length > 8 ? " …" : "")));
+          if (e.typeText) box.append(el("div", "note", "Typ: " + e.typeText + (e.length ? ", Länge " + e.length : "")));
+        }
+        b.append(box);
+      });
+      // Vorschläge aus dem Namen (nur, wenn noch kein Code eingetragen ist)
+      if (!val.trim()) {
+        const sug = K.suggest(cat, n, 3);
+        if (sug.length) {
+          const row = el("div", "map-sug");
+          row.append(el("span", "note", "Vorschläge:"));
+          sug.forEach(({ e, via }) => {
+            const x = el("button", "btn sm", K.entryText(e, via));
+            x.type = "button";
+            x.addEventListener("click", () => change(() => C.mapSet(n, sys, e.code)));
+            row.append(x);
+          });
+          b.append(row);
+        }
+      }
+    } else
+      b.append(
+        el("div", "note", `Kein ${def.label}-Katalog geladen – mit Datei › Mapping-Katalog laden gibt es Vorschläge und eine Prüfung der ${def.code}en.`),
+      );
+    b.append(
+      field(
+        "Kommentar",
+        liveInput(C.mapComment(n, sys), (v) => C.mapSet(n, sys, C.mapGet(n, sys) || "", v), { placeholder: "optional" }, "map-com-" + sys),
+        `Export als Eigenschaften „${C.mapPropName(sys)}“ und „${C.mapCommentName(sys)}“`,
+      ),
+    );
+    sec.append(b);
+    return sec;
   }
   function nodeProps(s) {
     const n = s.node;
@@ -1022,8 +1089,10 @@
       f.append(b);
       props.append(f);
     } else addRow.push(addButton("fhir", "FHIR-Mapping", () => addTerm("fhir", n.id)));
+    if (C.mapGet(n, "xBDT") !== null) props.append(mappingSection(n, "xBDT"));
+    else addRow.push(addButton("map", "xBDT-Mapping", () => addTerm("map", n.id)));
     // Mapping-Eigenschaften des Referenzmodells stehen im Abschnitt „Referenz“
-    const isRefProp = (p) => state.REF && p.name.startsWith(refP() + "-Mapping");
+    const isRefProp = (p) => (state.REF && p.name.startsWith(refP() + "-Mapping")) || C.isMapProp(p.name); // eigene Abschnitte
     const m = section("more", "Weitere Eigenschaften");
     n.props.forEach((p, i) => {
       if (isRefProp(p)) return;

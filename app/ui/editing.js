@@ -2,6 +2,7 @@
    Bearbeiten, Kopieren, Ausschneiden, Einfügen. */
 (function (app) {
   "use strict";
+  const C = ADM.core;
   const { DT, CODED, AD_HOC, CS_QUICK, csName, csValid, allNodes } = ADM.core;
   const state = app.state;
   const {
@@ -316,6 +317,14 @@
       state.sel = id;
       state.pop = null;
       state.focusSection = "fhir";
+      render();
+      return;
+    }
+    if (kind === "map") {
+      if (C.mapGet(n, "xBDT") === null) change(() => C.mapSet(n, "xBDT", ""));
+      state.sel = id;
+      state.pop = null;
+      state.focusSection = "map";
       render();
       return;
     }

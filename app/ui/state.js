@@ -184,6 +184,7 @@
     if (n.fixed) a.push({ k: "fv", text: fixedText(n) });
     n.ta.forEach((t) => a.push({ k: "ta", text: `${t.code || "?"} ${t.display || ""} (${t.system ? csName(t.system) : "?"})` }));
     if (n.fhir != null) a.push({ k: "fhir", text: n.fhir || "(noch leer)" });
+    C.mappingsOf(n).forEach((m) => a.push({ k: "map", text: `${C.MAP_SYSTEMS[m.sys].label} ${m.value || "(noch leer)"}` }));
     if (n.obl) a.push({ k: "obl", text: (C.oblText(n.obl) || "(noch ohne Angabe)") + (n.obl.src ? ` · ${n.obl.src}` : "") });
     if (n.cs) a.push({ k: "cs", text: n.cs.length ? n.cs.map(csName).join(", ") : "(noch ohne Angabe)" });
     return a;
